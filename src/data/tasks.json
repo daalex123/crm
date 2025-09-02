@@ -1,0 +1,59 @@
+[
+  {
+    "id": "1",
+    "title": "Follow up with Acme Corp on pricing",
+    "description": "Call John Smith to discuss final pricing for enterprise package",
+    "type": "call",
+    "priority": "high",
+    "status": "pending",
+    "dueDate": "2024-01-30",
+    "customerId": "1",
+    "contactId": "1",
+    "dealId": "1",
+    "assignedTo": "1",
+    "createdAt": "2024-01-25T16:45:00Z",
+    "updatedAt": "2024-01-25T16:45:00Z"
+  },
+  {
+    "id": "2",
+    "title": "Send proposal to TechStart",
+    "description": "Email proposal document to Mike Chen",
+    "type": "email",
+    "priority": "medium",
+    "status": "completed",
+    "dueDate": "2024-01-28",
+    "completedDate": "2024-01-27",
+    "customerId": "2",
+    "contactId": "3",
+    "dealId": "2",
+    "assignedTo": "1",
+    "createdAt": "2024-01-20T14:30:00Z",
+    "updatedAt": "2024-01-27T10:30:00Z"
+  },
+  {
+    "id": "3",
+    "title": "Schedule demo for Global Solutions",
+    "description": "Set up product demonstration meeting",
+    "type": "meeting",
+    "priority": "medium",
+    "status": "in-progress",
+    "dueDate": "2024-02-05",
+    "customerId": "3",
+    "contactId": "4",
+    "assignedTo": "1",
+    "createdAt": "2024-01-28T14:20:00Z",
+    "updatedAt": "2024-01-28T14:20:00Z"
+  },
+  {
+    "id": "4",
+    "title": "Update customer records",
+    "description": "Review and update all customer information",
+    "type": "other",
+    "priority": "low",
+    "status": "pending",
+    "dueDate": "2024-02-15",
+    "assignedTo": "1",
+    "createdAt": "2024-01-25T11:00:00Z",
+    "updatedAt": "2024-01-25T11:00:00Z"
+  }
+]

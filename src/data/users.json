@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "name": "John Doe",
+    "email": "john.doe@company.com",
+    "role": "admin",
+    "avatar": "/avatars/john-doe.jpg",
+    "createdAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "2",
+    "name": "Jane Smith",
+    "email": "jane.smith@company.com",
+    "role": "sales",
+    "avatar": "/avatars/jane-smith.jpg",
+    "createdAt": "2024-01-01T00:00:00Z"
+  },
+  {
+    "id": "3",
+    "name": "Bob Johnson",
+    "email": "bob.johnson@company.com",
+    "role": "support",
+    "avatar": "/avatars/bob-johnson.jpg",
+    "createdAt": "2024-01-01T00:00:00Z"
+  }
+]

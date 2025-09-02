@@ -1,0 +1,74 @@
+[
+  {
+    "id": "1",
+    "name": "Acme Corporation",
+    "email": "contact@acme.com",
+    "phone": "+1-555-0123",
+    "company": "Acme Corporation",
+    "industry": "Technology",
+    "address": {
+      "street": "123 Business Ave",
+      "city": "San Francisco",
+      "state": "CA",
+      "zipCode": "94105",
+      "country": "USA"
+    },
+    "status": "active",
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-15T10:00:00Z",
+    "notes": "Large enterprise client with multiple departments"
+  },
+  {
+    "id": "2",
+    "name": "TechStart Inc",
+    "email": "hello@techstart.com",
+    "phone": "+1-555-0456",
+    "company": "TechStart Inc",
+    "industry": "Software",
+    "address": {
+      "street": "456 Innovation St",
+      "city": "Austin",
+      "state": "TX",
+      "zipCode": "73301",
+      "country": "USA"
+    },
+    "status": "prospect",
+    "createdAt": "2024-01-20T14:30:00Z",
+    "updatedAt": "2024-01-20T14:30:00Z",
+    "notes": "Startup looking for CRM solution"
+  },
+  {
+    "id": "3",
+    "name": "Global Solutions Ltd",
+    "email": "info@globalsolutions.com",
+    "phone": "+1-555-0789",
+    "company": "Global Solutions Ltd",
+    "industry": "Consulting",
+    "address": {
+      "street": "789 Corporate Blvd",
+      "city": "New York",
+      "state": "NY",
+      "zipCode": "10001",
+      "country": "USA"
+    },
+    "status": "active",
+    "createdAt": "2024-01-10T09:15:00Z",
+    "updatedAt": "2024-01-25T16:45:00Z",
+    "notes": "Long-term client with recurring projects"
+  },
+  {
+    "name": "Jone",
+    "company": "ABC company",
+    "email": "dhemantha2@gmail.com",
+    "phone": "0777444690",
+    "status": "active",
+    "address": {
+      "street": "95/5, Thelangapatha Road,",
+      "city": "Kelaniya",
+      "country": "Sri Lanka"
+    },
+    "id": "1756837466230",
+    "createdAt": "2025-09-02T18:24:26.230Z",
+    "updatedAt": "2025-09-02T18:24:26.230Z"
+  }
+]

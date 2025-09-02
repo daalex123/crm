@@ -1,0 +1,45 @@
+[
+  {
+    "id": "1",
+    "type": "call",
+    "title": "Called John Smith at Acme Corp",
+    "description": "Discussed pricing options for enterprise package",
+    "customerId": "1",
+    "contactId": "1",
+    "dealId": "1",
+    "userId": "1",
+    "createdAt": "2024-01-25T14:30:00Z"
+  },
+  {
+    "id": "2",
+    "type": "email",
+    "title": "Sent proposal to TechStart",
+    "description": "Emailed detailed proposal for startup CRM package",
+    "customerId": "2",
+    "contactId": "3",
+    "dealId": "2",
+    "userId": "1",
+    "createdAt": "2024-01-27T10:30:00Z"
+  },
+  {
+    "id": "3",
+    "type": "note",
+    "title": "Updated Global Solutions contract",
+    "description": "Contract signed and project kickoff scheduled",
+    "customerId": "3",
+    "contactId": "4",
+    "dealId": "3",
+    "userId": "1",
+    "createdAt": "2024-01-28T14:20:00Z"
+  },
+  {
+    "id": "4",
+    "type": "task",
+    "title": "Completed proposal review",
+    "description": "Reviewed and finalized TechStart proposal",
+    "customerId": "2",
+    "dealId": "2",
+    "userId": "1",
+    "createdAt": "2024-01-26T16:00:00Z"
+  }
+]

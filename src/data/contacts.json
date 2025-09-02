@@ -1,0 +1,65 @@
+[
+  {
+    "id": "1",
+    "customerId": "1",
+    "firstName": "John",
+    "lastName": "Smith",
+    "email": "john.smith@acme.com",
+    "phone": "+1-555-0124",
+    "position": "CEO",
+    "department": "Executive",
+    "isPrimary": true,
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-15T10:00:00Z"
+  },
+  {
+    "id": "2",
+    "customerId": "1",
+    "firstName": "Sarah",
+    "lastName": "Johnson",
+    "email": "sarah.johnson@acme.com",
+    "phone": "+1-555-0125",
+    "position": "CTO",
+    "department": "Technology",
+    "isPrimary": false,
+    "createdAt": "2024-01-15T10:00:00Z",
+    "updatedAt": "2024-01-15T10:00:00Z"
+  },
+  {
+    "id": "3",
+    "customerId": "2",
+    "firstName": "Mike",
+    "lastName": "Chen",
+    "email": "mike@techstart.com",
+    "phone": "+1-555-0457",
+    "position": "Founder",
+    "department": "Executive",
+    "isPrimary": true,
+    "createdAt": "2024-01-20T14:30:00Z",
+    "updatedAt": "2024-01-20T14:30:00Z"
+  },
+  {
+    "id": "4",
+    "customerId": "3",
+    "firstName": "Emily",
+    "lastName": "Davis",
+    "email": "emily.davis@globalsolutions.com",
+    "phone": "+1-555-0790",
+    "position": "Project Manager",
+    "department": "Operations",
+    "isPrimary": true,
+    "createdAt": "2024-01-10T09:15:00Z",
+    "updatedAt": "2024-01-10T09:15:00Z"
+  },
+  {
+    "customerId": "1",
+    "firstName": "dsdsd",
+    "lastName": "ssdsds",
+    "email": "dhemantha2@gmail.com",
+    "phone": "0777444690",
+    "isPrimary": false,
+    "id": "1756836670363",
+    "createdAt": "2025-09-02T18:11:10.364Z",
+    "updatedAt": "2025-09-02T18:11:10.364Z"
+  }
+]
