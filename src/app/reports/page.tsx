@@ -3,6 +3,9 @@
 import { useEffect, useState } from 'react';
 import { MainLayout } from '@/components/layout/main-layout';
 import { DashboardStats } from '@/types';
+import { ProjectProgressChart } from '@/components/reports/project-progress-chart';
+import { RevenueChart } from '@/components/reports/revenue-chart';
+import { ReportFilters } from '@/components/reports/report-filters';
 import { 
   Card, 
   Statistic, 
@@ -11,21 +14,71 @@ import {
   Col, 
   Progress, 
   Spin,
-  message
+  message,
+  Tabs
 } from 'antd';
 import { 
   UserOutlined, 
   RiseOutlined, 
   DollarOutlined, 
   CheckSquareOutlined, 
-  TrophyOutlined
+  TrophyOutlined,
+  BarChartOutlined,
+  LineChartOutlined
 } from '@ant-design/icons';
 
 const { Title, Text } = Typography;
 
+interface DynamicReportData {
+  projectProgress: any[];
+  revenueByMonth: any[];
+  projectStatusData: Record<string, number>;
+  revenueByProject: any[];
+  summary: {
+    totalProjects: number;
+    activeProjects: number;
+    completedProjects: number;
+    totalBudget: number;
+    totalActualCost: number;
+    totalRevenue: number;
+    averageProgress: number;
+    budgetUtilization: number;
+  };
+}
+
 export default function ReportsPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [dynamicData, setDynamicData] = useState<DynamicReportData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [dynamicLoading, setDynamicLoading] = useState(false);
+  const [filters, setFilters] = useState({
+    dateRange: null as [string, string] | null,
+    projectId: null as string | null,
+    status: null as string | null
+  });
+
+  const fetchDynamicData = async (currentFilters = filters) => {
+    setDynamicLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (currentFilters.dateRange) {
+        params.append('startDate', currentFilters.dateRange[0]);
+        params.append('endDate', currentFilters.dateRange[1]);
+      }
+      if (currentFilters.projectId) {
+        params.append('projectId', currentFilters.projectId);
+      }
+
+      const response = await fetch(`/api/reports/dynamic?${params.toString()}`);
+      const data = await response.json();
+      setDynamicData(data);
+    } catch (error) {
+      console.error('Failed to fetch dynamic reports data:', error);
+      message.error('Failed to load dynamic reports data');
+    } finally {
+      setDynamicLoading(false);
+    }
+  };
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -42,7 +95,21 @@ export default function ReportsPage() {
     };
 
     fetchStats();
+    fetchDynamicData();
   }, []);
+
+  const handleFiltersChange = (newFilters: typeof filters) => {
+    setFilters(newFilters);
+    fetchDynamicData(newFilters);
+  };
+
+  const handleRefresh = () => {
+    fetchDynamicData();
+  };
+
+  const handleExport = () => {
+    message.info('Export functionality will be implemented soon');
+  };
 
   if (loading) {
     return (
@@ -67,17 +134,89 @@ export default function ReportsPage() {
     );
   }
 
-  const totalDeals = Object.values(stats.dealsByStage).reduce((sum, count) => sum + count, 0);
-  const wonDeals = stats.dealsByStage['closed-won'] || 0;
+  const totalDeals = Object.values(stats.dealsByStage || {}).reduce((sum, count) => sum + count, 0);
+  const wonDeals = (stats.dealsByStage || {})['closed-won'] || 0;
   const winRate = totalDeals > 0 ? ((wonDeals / totalDeals) * 100).toFixed(1) : '0';
+
+  const projects = dynamicData?.projectProgress || [];
 
   return (
     <MainLayout>
-      <div>
+      <div style={{ padding: '24px', backgroundColor: '#f8fafc', minHeight: '100vh' }}>
         <div style={{ marginBottom: 24 }}>
-          <Title level={2} style={{ margin: 0 }}>Reports & Analytics</Title>
-          <Text type="secondary">Comprehensive insights into your CRM performance</Text>
+          <Title level={1} style={{ margin: 0, fontSize: '32px', fontWeight: '700', color: '#1e293b' }}>
+            Dynamic Reports & Analytics
+          </Title>
+          <Text style={{ fontSize: '16px', color: '#64748b', marginTop: '8px' }}>
+            Interactive charts and insights into your CRM performance
+          </Text>
         </div>
+
+        {/* Report Filters */}
+        <ReportFilters
+          onFiltersChange={handleFiltersChange}
+          onRefresh={handleRefresh}
+          onExport={handleExport}
+          projects={projects}
+          loading={dynamicLoading}
+        />
+
+        {/* Dynamic Charts Tabs */}
+        <Tabs
+          defaultActiveKey="overview"
+          items={[
+            {
+              key: 'overview',
+              label: (
+                <span>
+                  <BarChartOutlined />
+                  Project Progress
+                </span>
+              ),
+              children: (
+                <Row gutter={[24, 24]}>
+                  <Col xs={24}>
+                    <ProjectProgressChart 
+                      data={dynamicData?.projectProgress || []} 
+                      loading={dynamicLoading}
+                    />
+                  </Col>
+                </Row>
+              ),
+            },
+            {
+              key: 'revenue',
+              label: (
+                <span>
+                  <LineChartOutlined />
+                  Revenue Analytics
+                </span>
+              ),
+              children: (
+                <Row gutter={[24, 24]}>
+                  <Col xs={24}>
+                    <RevenueChart 
+                      data={dynamicData?.revenueByMonth || []} 
+                      loading={dynamicLoading}
+                    />
+                  </Col>
+                </Row>
+              ),
+            },
+            {
+              key: 'summary',
+              label: (
+                <span>
+                  <TrophyOutlined />
+                  Summary Reports
+                </span>
+              ),
+              children: (
+                <div>
+                  {/* Legacy Summary Reports */}
+                  <div style={{ marginBottom: 24 }}>
+                    <Title level={3} style={{ color: '#1e293b' }}>Summary Statistics</Title>
+                  </div>
 
         {/* Key Metrics */}
         <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
@@ -85,7 +224,7 @@ export default function ReportsPage() {
             <Card>
               <Statistic
                 title="Total Customers"
-                value={stats.totalCustomers}
+                value={stats.totalCustomers || 0}
                 prefix={<UserOutlined />}
                 valueStyle={{ color: '#1890ff' }}
               />
@@ -95,7 +234,7 @@ export default function ReportsPage() {
             <Card>
               <Statistic
                 title="Total Deals"
-                value={stats.totalDeals}
+                value={stats.totalDeals || 0}
                 prefix={<RiseOutlined />}
                 valueStyle={{ color: '#52c41a' }}
               />
@@ -105,7 +244,7 @@ export default function ReportsPage() {
             <Card>
               <Statistic
                 title="Total Revenue"
-                value={stats.totalRevenue}
+                value={stats.totalRevenue || 0}
                 prefix={<DollarOutlined />}
                 valueStyle={{ color: '#faad14' }}
                 formatter={(value) => `$${value.toLocaleString()}`}
@@ -131,7 +270,7 @@ export default function ReportsPage() {
           <Col xs={24} lg={12}>
             <Card title="Deals by Stage">
               <div style={{ marginTop: 16 }}>
-                {Object.entries(stats.dealsByStage).map(([stage, count]) => {
+                {Object.entries(stats.dealsByStage || {}).map(([stage, count]) => {
                   const percentage = totalDeals > 0 ? (count / totalDeals) * 100 : 0;
                   const stageColors = {
                     'lead': '#d9d9d9',
@@ -171,15 +310,15 @@ export default function ReportsPage() {
           <Col xs={24} lg={12}>
             <Card title="Revenue by Month">
               <div style={{ marginTop: 16 }}>
-                {stats.revenueByMonth.length > 0 ? (
+                {(stats.revenueByMonth || []).length > 0 ? (
                   <div>
-                    {stats.revenueByMonth.map((item, index) => (
+                    {(stats.revenueByMonth || []).map((item, index) => (
                       <div key={index} style={{ 
                         display: 'flex', 
                         justifyContent: 'space-between', 
                         alignItems: 'center',
                         padding: '8px 0',
-                        borderBottom: index < stats.revenueByMonth.length - 1 ? '1px solid #f0f0f0' : 'none'
+                        borderBottom: index < (stats.revenueByMonth || []).length - 1 ? '1px solid #f0f0f0' : 'none'
                       }}>
                         <Text strong>
                           {new Date(item.month + '-01').toLocaleDateString('en-US', { 
@@ -210,7 +349,7 @@ export default function ReportsPage() {
               <div style={{ textAlign: 'center' }}>
                 <Statistic
                   title="Active Tasks"
-                  value={stats.activeTasks}
+                  value={stats.activeTasks || 0}
                   prefix={<CheckSquareOutlined />}
                   valueStyle={{ color: '#1890ff', fontSize: 24 }}
                 />
@@ -220,7 +359,7 @@ export default function ReportsPage() {
               <div style={{ textAlign: 'center' }}>
                 <Statistic
                   title="Completed This Month"
-                  value={stats.recentActivities.filter(a => a.type === 'task').length}
+                  value={(stats.recentActivities || []).filter(a => a.type === 'task').length}
                   prefix={<CheckSquareOutlined />}
                   valueStyle={{ color: '#52c41a', fontSize: 24 }}
                 />
@@ -230,7 +369,7 @@ export default function ReportsPage() {
               <div style={{ textAlign: 'center' }}>
                 <Statistic
                   title="Total Activities"
-                  value={stats.recentActivities.length}
+                  value={(stats.recentActivities || []).length}
                   prefix={<RiseOutlined />}
                   valueStyle={{ color: '#fa8c16', fontSize: 24 }}
                 />
@@ -238,6 +377,11 @@ export default function ReportsPage() {
             </Col>
           </Row>
         </Card>
+                </div>
+              ),
+            },
+          ]}
+        />
       </div>
     </MainLayout>
   );
