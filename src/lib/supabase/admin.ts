@@ -1,0 +1,26 @@
+import { createClient } from '@supabase/supabase-js'
+
+export function createAdminClient() {
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY
+
+  console.log('Admin client - URL exists:', !!supabaseUrl)
+  console.log('Admin client - Service key exists:', !!supabaseServiceKey)
+
+  if (!supabaseUrl || !supabaseServiceKey) {
+    console.error('Missing environment variables:', {
+      url: !!supabaseUrl,
+      serviceKey: !!supabaseServiceKey
+    })
+    throw new Error(
+      'Missing Supabase admin environment variables. Please check your .env.local file and ensure NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are set.'
+    )
+  }
+
+  return createClient(supabaseUrl, supabaseServiceKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false
+    }
+  })
+}

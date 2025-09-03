@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { hasPermission } from '@/lib/permissions';
 import { User } from '@/types';
 
@@ -14,7 +15,6 @@ export async function GET() {
     }
 
     // Check if user has permission to read users
-    // Temporarily bypass permission check to avoid recursion issues
     try {
       const canReadUsers = await hasPermission('users.read');
       if (!canReadUsers) {
@@ -22,7 +22,6 @@ export async function GET() {
       }
     } catch (permError) {
       console.error('Permission check failed, allowing access:', permError);
-      // If permission check fails due to recursion, allow access for now
     }
 
     // Fetch all users from the users table and their roles
@@ -38,7 +37,6 @@ export async function GET() {
       
       if (usersError) {
         console.error('Error fetching users:', usersError);
-        // If users table doesn't exist, return empty array
         if (usersError.message.includes('relation "users" does not exist')) {
           return NextResponse.json([]);
         }
@@ -81,7 +79,6 @@ export async function GET() {
     if (error) {
       console.error('Error fetching users:', error);
       
-      // If the error is about missing table or infinite recursion, return empty array
       if (error.message.includes('relation "user_roles" does not exist') || 
           error.message.includes('relation "roles" does not exist') ||
           error.message.includes('infinite recursion')) {
@@ -105,7 +102,7 @@ export async function GET() {
 
     // Combine all users with their roles
     const usersWithRoles = allUsers.map((user: any) => ({
-      id: user.auth_user_id, // Use auth_user_id as the main ID
+      id: user.auth_user_id,
       email: user.email,
       full_name: user.full_name || user.email,
       created_at: user.created_at,
@@ -118,5 +115,87 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching users:', error);
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const supabase = await createClient();
+    
+    // Get the current user first
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // Check if user has permission to create users
+    try {
+      const canCreateUsers = await hasPermission('users.create');
+      if (!canCreateUsers) {
+        return NextResponse.json({ error: 'Insufficient permissions' }, { status: 403 });
+      }
+    } catch (permError) {
+      console.error('Permission check failed:', permError);
+      return NextResponse.json({ error: 'Permission check failed' }, { status: 403 });
+    }
+
+    const body = await request.json();
+    const { email, password, full_name, role_id } = body;
+
+    // Validate required fields
+    if (!email || !password) {
+      return NextResponse.json({ error: 'Email and password are required' }, { status: 400 });
+    }
+
+    // Create user in Supabase Auth using admin client
+    const adminSupabase = createAdminClient();
+    const { data: authData, error: createUserError } = await adminSupabase.auth.admin.createUser({
+      email,
+      password,
+      user_metadata: {
+        full_name: full_name || email
+      },
+      email_confirm: true // Auto-confirm email
+    });
+
+    if (createUserError) {
+      console.error('Error creating user in auth:', createUserError);
+      return NextResponse.json({ error: 'Failed to create user' }, { status: 500 });
+    }
+
+    // The user record will be automatically created in the users table via trigger
+    // If a role is specified, assign it
+    if (role_id && authData.user) {
+      try {
+        const { error: roleError } = await supabase
+          .from('user_roles')
+          .insert({
+            user_id: authData.user.id,
+            role_id: role_id,
+            assigned_by: user.id,
+            is_active: true
+          });
+
+        if (roleError) {
+          console.error('Error assigning role:', roleError);
+          // Don't fail the user creation if role assignment fails
+        }
+      } catch (roleError) {
+        console.error('Error assigning role:', roleError);
+      }
+    }
+
+    return NextResponse.json({ 
+      message: 'User created successfully',
+      user: {
+        id: authData.user.id,
+        email: authData.user.email,
+        full_name: full_name || email
+      }
+    }, { status: 201 });
+
+  } catch (error) {
+    console.error('Error creating user:', error);
+    return NextResponse.json({ error: 'Failed to create user' }, { status: 500 });
   }
 }

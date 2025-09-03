@@ -5,6 +5,7 @@ import { MainLayout } from '@/components/layout/main-layout';
 import { AuthGuard } from '@/components/auth/auth-guard';
 import { PermissionGuard } from '@/components/auth/permission-guard';
 import { UserRoleAssignment } from '@/components/users/user-role-assignment';
+import { UserForm } from '@/components/users/user-form';
 import { RolesSetupStatus } from '@/components/setup/roles-setup-status';
 import { User } from '@/types';
 import { 
@@ -17,13 +18,17 @@ import {
   Card,
   message,
   Avatar,
-  Badge
+  Badge,
+  Modal
 } from 'antd';
 import { 
   SearchOutlined, 
   UserOutlined, 
   SettingOutlined,
-  TeamOutlined
+  TeamOutlined,
+  PlusOutlined,
+  EditOutlined,
+  DeleteOutlined
 } from '@ant-design/icons';
 
 const { Title, Text } = Typography;
@@ -34,7 +39,13 @@ export default function UsersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isRoleAssignmentOpen, setIsRoleAssignmentOpen] = useState(false);
+  const [isUserFormOpen, setIsUserFormOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
+  const [formLoading, setFormLoading] = useState(false);
   const [setupError, setSetupError] = useState<string | null>(null);
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     fetchUsers();
@@ -75,6 +86,101 @@ export default function UsersPage() {
   const handleAssignRoles = (user: User) => {
     setSelectedUser(user);
     setIsRoleAssignmentOpen(true);
+  };
+
+  const handleCreateUser = () => {
+    setEditingUser(null);
+    setIsUserFormOpen(true);
+  };
+
+  const handleEditUser = (user: User) => {
+    setEditingUser(user);
+    setIsUserFormOpen(true);
+  };
+
+  const handleDeleteUser = (user: User) => {
+    setUserToDelete(user);
+    setDeleteConfirmOpen(true);
+  };
+
+  const confirmDeleteUser = async () => {
+    if (!userToDelete) return;
+
+    setDeleteLoading(true);
+    try {
+      const response = await fetch(`/api/users/${userToDelete.id}`, {
+        method: 'DELETE',
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to delete user');
+      }
+
+      message.success('User deleted successfully');
+      fetchUsers(); // Refresh the list
+      setDeleteConfirmOpen(false);
+      setUserToDelete(null);
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      message.error(error instanceof Error ? error.message : 'Failed to delete user');
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
+  const cancelDeleteUser = () => {
+    setDeleteConfirmOpen(false);
+    setUserToDelete(null);
+  };
+
+  const handleUserFormSubmit = async (userData: any) => {
+    try {
+      setFormLoading(true);
+      
+      if (editingUser) {
+        // Update existing user
+        const response = await fetch(`/api/users/${editingUser.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(userData),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to update user');
+        }
+
+        message.success('User updated successfully');
+      } else {
+        // Create new user
+        const response = await fetch('/api/users', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(userData),
+        });
+
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Failed to create user');
+        }
+
+        message.success('User created successfully');
+      }
+
+      setIsUserFormOpen(false);
+      setEditingUser(null);
+      fetchUsers(); // Refresh the list
+    } catch (error) {
+      console.error('Error saving user:', error);
+      message.error(error instanceof Error ? error.message : 'Failed to save user');
+    } finally {
+      setFormLoading(false);
+    }
   };
 
   const columns = [
@@ -149,7 +255,7 @@ export default function UsersPage() {
         </Text>
       ),
     },
-    {
+        {
       title: 'Actions',
       key: 'actions',
       render: (record: User) => (
@@ -158,10 +264,29 @@ export default function UsersPage() {
             <Button 
               type="primary" 
               size="small"
-              icon={<SettingOutlined />} 
+              icon={<SettingOutlined />}
               onClick={() => handleAssignRoles(record)}
             >
               Manage Roles
+            </Button>
+          </PermissionGuard>
+          <PermissionGuard permission="users.update">
+            <Button 
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => handleEditUser(record)}
+            >
+              Edit
+            </Button>
+          </PermissionGuard>
+          <PermissionGuard permission="users.delete">
+            <Button 
+              size="small"
+              danger
+              icon={<DeleteOutlined />}
+              onClick={() => handleDeleteUser(record)}
+            >
+              Delete
             </Button>
           </PermissionGuard>
         </Space>
@@ -198,10 +323,19 @@ export default function UsersPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                     style={{ width: 300 }}
                   />
-                  <div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                     <Text type="secondary">
                       Total Users: {users.length}
                     </Text>
+                    <PermissionGuard permission="users.create">
+                      <Button 
+                        type="primary" 
+                        icon={<PlusOutlined />}
+                        onClick={handleCreateUser}
+                      >
+                        Create User
+                      </Button>
+                    </PermissionGuard>
                   </div>
                 </div>
 
@@ -233,6 +367,38 @@ export default function UsersPage() {
                 }}
               />
             )}
+
+            {/* User Form Modal */}
+            <UserForm
+              user={editingUser}
+              isOpen={isUserFormOpen}
+              onClose={() => {
+                setIsUserFormOpen(false);
+                setEditingUser(null);
+              }}
+              onSubmit={handleUserFormSubmit}
+              loading={formLoading}
+            />
+
+            {/* Delete Confirmation Modal */}
+            <Modal
+              title="Delete User"
+              open={deleteConfirmOpen}
+              onOk={confirmDeleteUser}
+              onCancel={cancelDeleteUser}
+              confirmLoading={deleteLoading}
+              okText="Delete"
+              cancelText="Cancel"
+              okButtonProps={{ danger: true }}
+            >
+              <p>
+                Are you sure you want to delete user{' '}
+                <strong>{userToDelete?.full_name || userToDelete?.email}</strong>?
+              </p>
+              <p style={{ color: '#ff4d4f', marginTop: 16 }}>
+                <strong>Warning:</strong> This action cannot be undone. The user will be permanently removed from the system.
+              </p>
+            </Modal>
           </div>
         </MainLayout>
       </PermissionGuard>
