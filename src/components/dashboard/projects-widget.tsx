@@ -133,7 +133,7 @@ export function ProjectsWidget({
                 title={
                   <Space>
                     <Text strong style={{ color: '#1e293b' }}>{project.name}</Text>
-                    <Tag color={getStatusColor(project.status)} size="small">
+                    <Tag color={getStatusColor(project.status)}>
                       {getStatusText(project.status)}
                     </Tag>
                   </Space>

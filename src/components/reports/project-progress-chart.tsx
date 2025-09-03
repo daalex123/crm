@@ -190,7 +190,7 @@ export const ProjectProgressChart: React.FC<ProjectProgressChartProps> = ({ data
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                   <Text strong style={{ color: '#1e293b' }}>{project.name}</Text>
-                  <Tag color={getStatusColor(project.status)} size="small">
+                  <Tag color={getStatusColor(project.status)}>
                     {getStatusText(project.status)}
                   </Tag>
                 </div>

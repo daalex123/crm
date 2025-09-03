@@ -441,7 +441,7 @@ export default function UsersPage() {
 
             {/* User Form Modal */}
             <UserForm
-              user={editingUser}
+              user={editingUser || undefined}
               isOpen={isUserFormOpen}
               onClose={() => {
                 setIsUserFormOpen(false);

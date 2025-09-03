@@ -155,11 +155,11 @@ export function TasksWidget({
                 title={
                   <Space>
                     <Text strong>{task.title}</Text>
-                    <Tag color={getStatusColor(task.status)} size="small">
+                    <Tag color={getStatusColor(task.status)}>
                       {getStatusText(task.status)}
                     </Tag>
                     {task.priority && (
-                      <Tag color={getPriorityColor(task.priority)} size="small">
+                      <Tag color={getPriorityColor(task.priority)}>
                         {task.priority.toUpperCase()}
                       </Tag>
                     )}
@@ -168,16 +168,16 @@ export function TasksWidget({
                 description={
                   <Space direction="vertical" size={0}>
                     <Text type="secondary" style={{ fontSize: '12px' }}>
-                      Created {dayjs(task.created_at).format('MMM DD, YYYY')}
+                      Created {dayjs(task.createdAt).format('MMM DD, YYYY')}
                     </Text>
-                    {task.due_date && (
+                    {task.dueDate && (
                       <Text type="secondary" style={{ fontSize: '12px' }}>
-                        Due: {dayjs(task.due_date).format('MMM DD, YYYY')}
+                        Due: {dayjs(task.dueDate).format('MMM DD, YYYY')}
                       </Text>
                     )}
-                    {task.customer_id && (
+                    {task.customerId && (
                       <Text type="secondary" style={{ fontSize: '12px' }}>
-                        Customer: {task.customer_id}
+                        Customer: {task.customerId}
                       </Text>
                     )}
                   </Space>

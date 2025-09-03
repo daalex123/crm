@@ -126,9 +126,22 @@ export async function GET(request: NextRequest) {
     });
 
     // Process revenue data by month
-    const revenueByMonth = [];
+    const revenueByMonth: Array<{
+      month: string;
+      monthName: string;
+      revenue: number;
+      dealCount: number;
+      deals: Array<{
+        id: string;
+        title: string;
+        value: number;
+      }>;
+    }> = [];
     const currentDate = new Date();
-    const months = [];
+    const months: Array<{
+      month: string;
+      monthName: string;
+    }> = [];
     
     // Generate last 12 months
     for (let i = 11; i >= 0; i--) {
@@ -169,6 +182,12 @@ export async function GET(request: NextRequest) {
       return acc;
     }, {} as Record<string, number>);
 
+    // Calculate deals by stage distribution
+    const dealsByStage = deals.reduce((acc, deal) => {
+      acc[deal.stage] = (acc[deal.stage] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
     // Calculate revenue by project
     const revenueByProject = projectProgressData.map(project => ({
       id: project.id,
@@ -198,7 +217,13 @@ export async function GET(request: NextRequest) {
       projectProgress: projectProgressData,
       revenueByMonth,
       projectStatusData,
+      dealsByStage,
       revenueByProject,
+      totalCustomers: 0, // TODO: Add customer count when customers table is available
+      totalDeals: deals.length,
+      totalRevenue,
+      activeTasks: projectTasks.filter(task => task.status === 'in_progress').length,
+      recentActivities: [], // TODO: Add recent activities when activities table is available
       summary: {
         totalProjects,
         activeProjects,

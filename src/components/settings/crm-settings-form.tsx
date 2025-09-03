@@ -136,6 +136,10 @@ export function CRMSettingsForm({
       
       // Reconstruct the data structure
       const settingsData = {
+        id: settings?.id || 'temp-id',
+        created_at: settings?.created_at || new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        updated_by: settings?.updated_by || '',
         company_name: values.company_name,
         company_logo: values.company_logo,
         company_favicon: values.company_favicon,
@@ -225,6 +229,10 @@ export function CRMSettingsForm({
     const values = form.getFieldsValue();
     setPreviewData({
       ...settings,
+      id: settings?.id || 'temp-id',
+      created_at: settings?.created_at || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      updated_by: settings?.updated_by || '',
       company_name: values.company_name || settings?.company_name,
       company_logo: values.company_logo || settings?.company_logo,
       company_website: values.company_website || settings?.company_website,

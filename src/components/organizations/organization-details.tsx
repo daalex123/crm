@@ -161,9 +161,9 @@ export function OrganizationDetails({
               <Descriptions.Item label="Last Updated">
                 {new Date(organization.updated_at).toLocaleDateString()}
               </Descriptions.Item>
-              {organization.created_by_user && (
+              {organization.created_by && (
                 <Descriptions.Item label="Created By">
-                  {organization.created_by_user.full_name || organization.created_by_user.email}
+                  {organization.created_by}
                 </Descriptions.Item>
               )}
             </Descriptions>

@@ -259,7 +259,7 @@ export function TasksManager({ projectId, isOpen, onClose }: TasksManagerProps) 
           )}
           {record.milestone && (
             <div style={{ marginTop: 4 }}>
-              <Tag size="small" color="blue">
+              <Tag color="blue">
                 {record.milestone.name}
               </Tag>
             </div>

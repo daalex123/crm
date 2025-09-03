@@ -328,7 +328,7 @@ export function MilestonesManager({ projectId, isOpen, onClose }: MilestonesMana
                   </div>
                 )}
                 <div style={{ marginTop: 4 }}>
-                  <Tag size="small" color={getStatusColor(milestone.status)}>
+                  <Tag color={getStatusColor(milestone.status)}>
                     {milestone.status.replace('_', ' ')}
                   </Tag>
                   {milestone.due_date && (

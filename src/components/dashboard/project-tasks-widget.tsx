@@ -158,11 +158,11 @@ export function ProjectTasksWidget({
                 title={
                   <Space>
                     <Text strong>{task.title}</Text>
-                    <Tag color={getStatusColor(task.status)} size="small">
+                    <Tag color={getStatusColor(task.status)}>
                       {getStatusText(task.status)}
                     </Tag>
                     {task.priority && (
-                      <Tag color={getPriorityColor(task.priority)} size="small">
+                      <Tag color={getPriorityColor(task.priority)}>
                         {task.priority.toUpperCase()}
                       </Tag>
                     )}

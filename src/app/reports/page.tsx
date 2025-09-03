@@ -34,6 +34,12 @@ interface DynamicReportData {
   revenueByMonth: any[];
   projectStatusData: Record<string, number>;
   revenueByProject: any[];
+  dealsByStage: Record<string, number>;
+  totalCustomers: number;
+  totalDeals: number;
+  totalRevenue: number;
+  activeTasks: number;
+  recentActivities: any[];
   summary: {
     totalProjects: number;
     activeProjects: number;
@@ -47,7 +53,7 @@ interface DynamicReportData {
 }
 
 export default function ReportsPage() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [stats, setStats] = useState<DynamicReportData | null>(null);
   const [dynamicData, setDynamicData] = useState<DynamicReportData | null>(null);
   const [loading, setLoading] = useState(true);
   const [dynamicLoading, setDynamicLoading] = useState(false);

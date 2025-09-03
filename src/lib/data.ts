@@ -1,6 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import { Customer, Contact, Deal, Task, User, Activity, DashboardStats } from '@/types';
+import { Customer, Contact, Deal, Task, User, Activity, DashboardStats, Project, ProjectTask } from '@/types';
 
 const dataDir = path.join(process.cwd(), 'src', 'data');
 
@@ -37,13 +37,13 @@ export async function getCustomerById(id: string): Promise<Customer | null> {
   return customers.find(customer => customer.id === id) || null;
 }
 
-export async function createCustomer(customer: Omit<Customer, 'id' | 'createdAt' | 'updatedAt'>): Promise<Customer> {
+export async function createCustomer(customer: Omit<Customer, 'id' | 'created_at' | 'updated_at'>): Promise<Customer> {
   const customers = await getCustomers();
   const newCustomer: Customer = {
     ...customer,
     id: Date.now().toString(),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   };
   customers.push(newCustomer);
   await writeJsonFile('customers.json', customers);
@@ -58,7 +58,7 @@ export async function updateCustomer(id: string, updates: Partial<Customer>): Pr
   customers[index] = {
     ...customers[index],
     ...updates,
-    updatedAt: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   };
   await writeJsonFile('customers.json', customers);
   return customers[index];
@@ -80,7 +80,7 @@ export async function getContacts(): Promise<Contact[]> {
 
 export async function getContactsByCustomerId(customerId: string): Promise<Contact[]> {
   const contacts = await getContacts();
-  return contacts.filter(contact => contact.customerId === customerId);
+  return contacts.filter(contact => contact.customer_id === customerId);
 }
 
 export async function getContactById(id: string): Promise<Contact | null> {
@@ -88,13 +88,13 @@ export async function getContactById(id: string): Promise<Contact | null> {
   return contacts.find(contact => contact.id === id) || null;
 }
 
-export async function createContact(contact: Omit<Contact, 'id' | 'createdAt' | 'updatedAt'>): Promise<Contact> {
+export async function createContact(contact: Omit<Contact, 'id' | 'created_at' | 'updated_at'>): Promise<Contact> {
   const contacts = await getContacts();
   const newContact: Contact = {
     ...contact,
     id: Date.now().toString(),
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   };
   contacts.push(newContact);
   await writeJsonFile('contacts.json', contacts);
@@ -109,7 +109,7 @@ export async function updateContact(id: string, updates: Partial<Contact>): Prom
   contacts[index] = {
     ...contacts[index],
     ...updates,
-    updatedAt: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
   };
   await writeJsonFile('contacts.json', contacts);
   return contacts[index];
@@ -121,6 +121,98 @@ export async function deleteContact(id: string): Promise<boolean> {
   if (filteredContacts.length === contacts.length) return false;
   
   await writeJsonFile('contacts.json', filteredContacts);
+  return true;
+}
+
+// Projects
+export async function getProjects(): Promise<Project[]> {
+  return readJsonFile<Project>('projects.json');
+}
+
+export async function getProjectById(id: string): Promise<Project | null> {
+  const projects = await getProjects();
+  return projects.find(project => project.id === id) || null;
+}
+
+export async function createProject(project: Omit<Project, 'id' | 'created_at' | 'updated_at'>): Promise<Project> {
+  const projects = await getProjects();
+  const newProject: Project = {
+    ...project,
+    id: Date.now().toString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  projects.push(newProject);
+  await writeJsonFile('projects.json', projects);
+  return newProject;
+}
+
+export async function updateProject(id: string, updates: Partial<Project>): Promise<Project | null> {
+  const projects = await getProjects();
+  const index = projects.findIndex(project => project.id === id);
+  if (index === -1) return null;
+  
+  projects[index] = {
+    ...projects[index],
+    ...updates,
+    updated_at: new Date().toISOString(),
+  };
+  await writeJsonFile('projects.json', projects);
+  return projects[index];
+}
+
+export async function deleteProject(id: string): Promise<boolean> {
+  const projects = await getProjects();
+  const filteredProjects = projects.filter(project => project.id !== id);
+  if (filteredProjects.length === projects.length) return false;
+  
+  await writeJsonFile('projects.json', filteredProjects);
+  return true;
+}
+
+// Project Tasks
+export async function getProjectTasks(): Promise<ProjectTask[]> {
+  return readJsonFile<ProjectTask>('project-tasks.json');
+}
+
+export async function getProjectTaskById(id: string): Promise<ProjectTask | null> {
+  const projectTasks = await getProjectTasks();
+  return projectTasks.find(task => task.id === id) || null;
+}
+
+export async function createProjectTask(task: Omit<ProjectTask, 'id' | 'created_at' | 'updated_at'>): Promise<ProjectTask> {
+  const projectTasks = await getProjectTasks();
+  const newTask: ProjectTask = {
+    ...task,
+    id: Date.now().toString(),
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  };
+  projectTasks.push(newTask);
+  await writeJsonFile('project-tasks.json', projectTasks);
+  return newTask;
+}
+
+export async function updateProjectTask(id: string, updates: Partial<ProjectTask>): Promise<ProjectTask | null> {
+  const projectTasks = await getProjectTasks();
+  const index = projectTasks.findIndex(task => task.id === id);
+  if (index === -1) return null;
+  
+  projectTasks[index] = {
+    ...projectTasks[index],
+    ...updates,
+    updated_at: new Date().toISOString(),
+  };
+  await writeJsonFile('project-tasks.json', projectTasks);
+  return projectTasks[index];
+}
+
+export async function deleteProjectTask(id: string): Promise<boolean> {
+  const projectTasks = await getProjectTasks();
+  const filteredProjectTasks = projectTasks.filter(task => task.id !== id);
+  if (filteredProjectTasks.length === projectTasks.length) return false;
+  
+  await writeJsonFile('project-tasks.json', filteredProjectTasks);
   return true;
 }
 
@@ -260,10 +352,13 @@ export async function createActivity(activity: Omit<Activity, 'id' | 'createdAt'
 
 // Dashboard stats
 export async function getDashboardStats(): Promise<DashboardStats> {
-  const [customers, deals, tasks, activities] = await Promise.all([
+  const [customers, contacts, deals, projects, tasks, projectTasks, activities] = await Promise.all([
     getCustomers(),
+    getContacts(),
     getDeals(),
+    getProjects(),
     getTasks(),
+    getProjectTasks(),
     getActivities(),
   ]);
 
@@ -295,11 +390,27 @@ export async function getDashboardStats(): Promise<DashboardStats> {
 
   return {
     totalCustomers: customers.length,
+    totalContacts: contacts.length,
     totalDeals: deals.length,
+    totalProjects: projects.length,
+    totalTasks: tasks.length,
+    totalProjectTasks: projectTasks.length,
     totalRevenue,
+    totalProjectBudget: projects.reduce((sum, project) => sum + (project.budget || 0), 0),
+    totalProjectCost: projects.reduce((sum, project) => sum + (project.actual_cost || 0), 0),
     activeTasks: tasks.filter(task => task.status === 'pending' || task.status === 'in-progress').length,
+    activeProjectTasks: projectTasks.filter(task => task.status === 'todo' || task.status === 'in_progress').length,
+    activeProjects: projects.filter(project => project.status === 'active').length,
     dealsByStage,
+    projectsByStatus: projects.reduce((acc, project) => {
+      acc[project.status] = (acc[project.status] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>),
     revenueByMonth: revenueByMonthArray,
     recentActivities,
+    recentProjects: projects.slice(0, 5),
+    recentCustomers: customers.slice(0, 5),
+    recentProjectTasks: projectTasks.slice(0, 5),
+    recentTasks: tasks.slice(0, 5),
   };
 }

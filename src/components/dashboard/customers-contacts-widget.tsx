@@ -124,7 +124,7 @@ export function CustomersContactsWidget({
                 title={
                   <Space>
                     <Text strong style={{ color: '#1e293b' }}>{customer.name}</Text>
-                    <Tag color={getStatusColor(customer.status)} size="small">
+                    <Tag color={getStatusColor(customer.status)}>
                       {getStatusText(customer.status)}
                     </Tag>
                   </Space>

@@ -265,7 +265,7 @@ export function ProjectForm({ project, isOpen, onClose, onSubmit, loading = fals
               min={0}
               precision={2}
               formatter={value => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-              parser={value => value!.replace(/\$\s?|(,*)/g, '')}
+              parser={value => (parseFloat(value!.replace(/\$\s?|(,*)/g, '')) || 0) as any}
             />
           </Form.Item>
 
@@ -280,7 +280,7 @@ export function ProjectForm({ project, isOpen, onClose, onSubmit, loading = fals
               min={0}
               precision={2}
               formatter={value => `$ ${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-              parser={value => value!.replace(/\$\s?|(,*)/g, '')}
+              parser={value => (parseFloat(value!.replace(/\$\s?|(,*)/g, '')) || 0) as any}
             />
           </Form.Item>
         </div>

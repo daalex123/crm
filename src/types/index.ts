@@ -118,14 +118,7 @@ export interface Task {
   updatedAt: string;
 }
 
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'manager' | 'sales' | 'support';
-  avatar?: string;
-  createdAt: string;
-}
+
 
 export interface Activity {
   id: string;
@@ -374,6 +367,8 @@ export interface DashboardStats {
   // Breakdowns
   dealsByStage: Record<string, number>;
   projectsByStatus: Record<string, number>;
+  revenueByMonth: any[];
+  recentActivities: any[];
   
   // Recent items
   recentProjects: Project[];
@@ -541,5 +536,5 @@ export type ProjectPermissionName =
 export type ProjectStatus = Project['status'];
 export type ProjectPriority = Project['priority'];
 export type MilestoneStatus = ProjectMilestone['status'];
-export type TaskStatus = ProjectTask['status'];
-export type TaskPriority = ProjectTask['priority'];
+export type ProjectTaskStatus = ProjectTask['status'];
+export type ProjectTaskPriority = ProjectTask['priority'];

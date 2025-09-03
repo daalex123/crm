@@ -67,7 +67,7 @@ export function withPermission(
   permission: PermissionName,
   handler: (request: NextRequest) => Promise<NextResponse>
 ) {
-  return requirePermission(permission)(new Request(), handler);
+  return requirePermission(permission)({} as NextRequest, handler);
 }
 
 /**
@@ -77,7 +77,7 @@ export function withAnyPermission(
   permissions: PermissionName[],
   handler: (request: NextRequest) => Promise<NextResponse>
 ) {
-  return requireAnyPermission(permissions)(new Request(), handler);
+  return requireAnyPermission(permissions)({} as NextRequest, handler);
 }
 
 /**

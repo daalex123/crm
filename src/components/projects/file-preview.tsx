@@ -387,7 +387,7 @@ export function FilePreview({ file, projectId, isOpen, onClose }: FilePreviewPro
           <Col span={6}>
             <div style={{ textAlign: 'center' }}>
               <div style={{ fontSize: '12px', color: '#666', marginBottom: '4px' }}>File Type</div>
-              <Tag size="small">{getFileExtension(file.file_name, file.file_type)}</Tag>
+              <Tag>{getFileExtension(file.file_name, file.file_type)}</Tag>
             </div>
           </Col>
           <Col span={6}>

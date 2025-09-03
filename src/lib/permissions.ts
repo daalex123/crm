@@ -11,70 +11,76 @@ export {
   isManagerOrAbove
 } from './permissions-server';
 
+// Import client-side permission checker
+import { ClientPermissionChecker } from './permissions-client';
+
+// Create a singleton instance for client-side use
+const clientPermissionChecker = new ClientPermissionChecker();
+
 /**
  * Permission checking for common operations
  */
 export const Permissions = {
   // User Management
-  canCreateUsers: () => hasPermission('users.create'),
-  canReadUsers: () => hasPermission('users.read'),
-  canUpdateUsers: () => hasPermission('users.update'),
-  canDeleteUsers: () => hasPermission('users.delete'),
-  canAssignRoles: () => hasPermission('users.assign_roles'),
+  canCreateUsers: () => clientPermissionChecker.hasPermission('users.create'),
+  canReadUsers: () => clientPermissionChecker.hasPermission('users.read'),
+  canUpdateUsers: () => clientPermissionChecker.hasPermission('users.update'),
+  canDeleteUsers: () => clientPermissionChecker.hasPermission('users.delete'),
+  canAssignRoles: () => clientPermissionChecker.hasPermission('users.assign_roles'),
 
   // Customer Management
-  canCreateCustomers: () => hasPermission('customers.create'),
-  canReadCustomers: () => hasPermission('customers.read'),
-  canUpdateCustomers: () => hasPermission('customers.update'),
-  canDeleteCustomers: () => hasPermission('customers.delete'),
-  canReadAllCustomers: () => hasPermission('customers.read_all'),
+  canCreateCustomers: () => clientPermissionChecker.hasPermission('customers.create'),
+  canReadCustomers: () => clientPermissionChecker.hasPermission('customers.read'),
+  canUpdateCustomers: () => clientPermissionChecker.hasPermission('customers.update'),
+  canDeleteCustomers: () => clientPermissionChecker.hasPermission('customers.delete'),
+  canReadAllCustomers: () => clientPermissionChecker.hasPermission('customers.read_all'),
 
   // Contact Management
-  canCreateContacts: () => hasPermission('contacts.create'),
-  canReadContacts: () => hasPermission('contacts.read'),
-  canUpdateContacts: () => hasPermission('contacts.update'),
-  canDeleteContacts: () => hasPermission('contacts.delete'),
-  canReadAllContacts: () => hasPermission('contacts.read_all'),
+  canCreateContacts: () => clientPermissionChecker.hasPermission('contacts.create'),
+  canReadContacts: () => clientPermissionChecker.hasPermission('contacts.read'),
+  canUpdateContacts: () => clientPermissionChecker.hasPermission('contacts.update'),
+  canDeleteContacts: () => clientPermissionChecker.hasPermission('contacts.delete'),
+  canReadAllContacts: () => clientPermissionChecker.hasPermission('contacts.read_all'),
 
   // Deal Management
-  canCreateDeals: () => hasPermission('deals.create'),
-  canReadDeals: () => hasPermission('deals.read'),
-  canUpdateDeals: () => hasPermission('deals.update'),
-  canDeleteDeals: () => hasPermission('deals.delete'),
-  canReadAllDeals: () => hasPermission('deals.read_all'),
+  canCreateDeals: () => clientPermissionChecker.hasPermission('deals.create'),
+  canReadDeals: () => clientPermissionChecker.hasPermission('deals.read'),
+  canUpdateDeals: () => clientPermissionChecker.hasPermission('deals.update'),
+  canDeleteDeals: () => clientPermissionChecker.hasPermission('deals.delete'),
+  canReadAllDeals: () => clientPermissionChecker.hasPermission('deals.read_all'),
 
   // Task Management
-  canCreateTasks: () => hasPermission('tasks.create'),
-  canReadTasks: () => hasPermission('tasks.read'),
-  canUpdateTasks: () => hasPermission('tasks.update'),
-  canDeleteTasks: () => hasPermission('tasks.delete'),
-  canReadAllTasks: () => hasPermission('tasks.read_all'),
+  canCreateTasks: () => clientPermissionChecker.hasPermission('tasks.create'),
+  canReadTasks: () => clientPermissionChecker.hasPermission('tasks.read'),
+  canUpdateTasks: () => clientPermissionChecker.hasPermission('tasks.update'),
+  canDeleteTasks: () => clientPermissionChecker.hasPermission('tasks.delete'),
+  canReadAllTasks: () => clientPermissionChecker.hasPermission('tasks.read_all'),
 
   // Activity Management
-  canReadActivities: () => hasPermission('activities.read'),
-  canReadAllActivities: () => hasPermission('activities.read_all'),
+  canReadActivities: () => clientPermissionChecker.hasPermission('activities.read'),
+  canReadAllActivities: () => clientPermissionChecker.hasPermission('activities.read_all'),
 
   // Dashboard Access
-  canViewDashboard: () => hasPermission('dashboard.view'),
-  canViewAllDashboard: () => hasPermission('dashboard.view_all'),
+  canViewDashboard: () => clientPermissionChecker.hasPermission('dashboard.view'),
+  canViewAllDashboard: () => clientPermissionChecker.hasPermission('dashboard.view_all'),
 
   // Role Management
-  canCreateRoles: () => hasPermission('roles.create'),
-  canReadRoles: () => hasPermission('roles.read'),
-  canUpdateRoles: () => hasPermission('roles.update'),
-  canDeleteRoles: () => hasPermission('roles.delete'),
+  canCreateRoles: () => clientPermissionChecker.hasPermission('roles.create'),
+  canReadRoles: () => clientPermissionChecker.hasPermission('roles.read'),
+  canUpdateRoles: () => clientPermissionChecker.hasPermission('roles.update'),
+  canDeleteRoles: () => clientPermissionChecker.hasPermission('roles.delete'),
 
   // Department Management
-  canCreateDepartments: () => hasPermission('departments.create'),
-  canReadDepartments: () => hasPermission('departments.read'),
-  canUpdateDepartments: () => hasPermission('departments.update'),
-  canDeleteDepartments: () => hasPermission('departments.delete'),
-  canAssignUsersToDepartments: () => hasPermission('departments.assign_users'),
+  canCreateDepartments: () => clientPermissionChecker.hasPermission('departments.create'),
+  canReadDepartments: () => clientPermissionChecker.hasPermission('departments.read'),
+  canUpdateDepartments: () => clientPermissionChecker.hasPermission('departments.update'),
+  canDeleteDepartments: () => clientPermissionChecker.hasPermission('departments.delete'),
+  canAssignUsersToDepartments: () => clientPermissionChecker.hasPermission('departments.assign_users'),
 
   // Permission Management
-  canReadPermissions: () => hasPermission('permissions.read'),
+  canReadPermissions: () => clientPermissionChecker.hasPermission('permissions.read'),
 
   // Reports
-  canViewReports: () => hasPermission('reports.view'),
-  canViewAllReports: () => hasPermission('reports.view_all'),
+  canViewReports: () => clientPermissionChecker.hasPermission('reports.view'),
+  canViewAllReports: () => clientPermissionChecker.hasPermission('reports.view_all'),
 };
