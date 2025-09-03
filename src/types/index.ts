@@ -357,16 +357,29 @@ export interface PermissionCheck {
 }
 
 export interface DashboardStats {
+  // Summary stats
   totalCustomers: number;
+  totalContacts: number;
   totalDeals: number;
+  totalProjects: number;
+  totalTasks: number;
+  totalProjectTasks: number;
   totalRevenue: number;
+  totalProjectBudget: number;
+  totalProjectCost: number;
   activeTasks: number;
+  activeProjectTasks: number;
+  activeProjects: number;
+  
+  // Breakdowns
   dealsByStage: Record<string, number>;
-  revenueByMonth: Array<{
-    month: string;
-    revenue: number;
-  }>;
-  recentActivities: Activity[];
+  projectsByStatus: Record<string, number>;
+  
+  // Recent items
+  recentProjects: Project[];
+  recentCustomers: Customer[];
+  recentProjectTasks: ProjectTask[];
+  recentTasks: Task[];
 }
 
 export type DealStage = Deal['stage'];
