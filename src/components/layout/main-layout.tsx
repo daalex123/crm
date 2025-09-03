@@ -14,7 +14,8 @@ import {
   MenuOutlined,
   LogoutOutlined,
   SafetyOutlined,
-  UsergroupAddOutlined
+  UsergroupAddOutlined,
+  ProjectOutlined
 } from '@ant-design/icons';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -52,6 +53,11 @@ export function MainLayout({ children }: MainLayoutProps) {
       key: '/deals',
       icon: <RiseOutlined />,
       label: 'Deals',
+    },
+    {
+      key: '/projects',
+      icon: <ProjectOutlined />,
+      label: 'Projects',
     },
     {
       key: '/tasks',
