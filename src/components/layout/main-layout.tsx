@@ -12,7 +12,9 @@ import {
   BellOutlined,
   SearchOutlined,
   MenuOutlined,
-  LogoutOutlined
+  LogoutOutlined,
+  SafetyOutlined,
+  UsergroupAddOutlined
 } from '@ant-design/icons';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -60,6 +62,19 @@ export function MainLayout({ children }: MainLayoutProps) {
       key: '/reports',
       icon: <BarChartOutlined />,
       label: 'Reports',
+    },
+    {
+      type: 'divider' as const,
+    },
+    {
+      key: '/users',
+      icon: <UsergroupAddOutlined />,
+      label: 'Users',
+    },
+    {
+      key: '/roles',
+      icon: <SafetyOutlined />,
+      label: 'Roles',
     },
     {
       key: '/settings',

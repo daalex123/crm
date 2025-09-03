@@ -3,10 +3,11 @@ import { getDealById, updateDeal, deleteDeal } from '@/lib/data';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const deal = await getDealById(params.id);
+    const { id } = await params; // Await params for Next.js 15
+    const deal = await getDealById(id);
     if (!deal) {
       return NextResponse.json({ error: 'Deal not found' }, { status: 404 });
     }
@@ -18,11 +19,12 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params; // Await params for Next.js 15
     const body = await request.json();
-    const deal = await updateDeal(params.id, body);
+    const deal = await updateDeal(id, body);
     if (!deal) {
       return NextResponse.json({ error: 'Deal not found' }, { status: 404 });
     }
@@ -34,10 +36,11 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const success = await deleteDeal(params.id);
+    const { id } = await params; // Await params for Next.js 15
+    const success = await deleteDeal(id);
     if (!success) {
       return NextResponse.json({ error: 'Deal not found' }, { status: 404 });
     }

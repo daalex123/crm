@@ -3,10 +3,11 @@ import { getTaskById, updateTask, deleteTask } from '@/lib/data';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const task = await getTaskById(params.id);
+    const { id } = await params; // Await params for Next.js 15
+    const task = await getTaskById(id);
     if (!task) {
       return NextResponse.json({ error: 'Task not found' }, { status: 404 });
     }
@@ -18,11 +19,12 @@ export async function GET(
 
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const { id } = await params; // Await params for Next.js 15
     const body = await request.json();
-    const task = await updateTask(params.id, body);
+    const task = await updateTask(id, body);
     if (!task) {
       return NextResponse.json({ error: 'Task not found' }, { status: 404 });
     }
@@ -34,10 +36,11 @@ export async function PUT(
 
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const success = await deleteTask(params.id);
+    const { id } = await params; // Await params for Next.js 15
+    const success = await deleteTask(id);
     if (!success) {
       return NextResponse.json({ error: 'Task not found' }, { status: 404 });
     }
