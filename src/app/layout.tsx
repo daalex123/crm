@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { AuthProvider } from '@/contexts/auth-context';
+import { BrandingProvider } from '@/contexts/branding-context';
 import { SupabaseSetupProvider } from '@/components/supabase-setup-provider';
 
 const geistSans = Geist({
@@ -34,7 +35,9 @@ export default function RootLayout({
         <AntdRegistry>
           <SupabaseSetupProvider>
             <AuthProvider>
-              {children}
+              <BrandingProvider>
+                {children}
+              </BrandingProvider>
             </AuthProvider>
           </SupabaseSetupProvider>
         </AntdRegistry>

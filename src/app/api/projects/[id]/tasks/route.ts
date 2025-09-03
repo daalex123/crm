@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
 import { hasPermission } from '@/lib/permissions';
+import { updateProjectProgress } from '@/lib/project-progress';
 
 export async function GET(
   request: NextRequest,
@@ -141,6 +142,14 @@ export async function POST(
     if (error) {
       console.error('Error creating task:', error);
       return NextResponse.json({ error: 'Failed to create task' }, { status: 500 });
+    }
+
+    // Update project progress after task creation
+    try {
+      await updateProjectProgress(id);
+    } catch (progressError) {
+      console.error('Error updating project progress:', progressError);
+      // Don't fail the request if progress update fails
     }
 
     return NextResponse.json(task, { status: 201 });

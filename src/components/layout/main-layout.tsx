@@ -15,11 +15,14 @@ import {
   LogoutOutlined,
   SafetyOutlined,
   UsergroupAddOutlined,
-  ProjectOutlined
+  ProjectOutlined,
+  BankOutlined,
+  ApartmentOutlined
 } from '@ant-design/icons';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useAuth } from '@/contexts/auth-context';
+import { useBranding } from '@/contexts/branding-context';
 
 const { Sider, Header: AntHeader, Content } = Layout;
 
@@ -32,6 +35,7 @@ export function MainLayout({ children }: MainLayoutProps) {
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const { user, signOut } = useAuth();
+  const { settings } = useBranding();
 
   const menuItems = [
     {
@@ -78,9 +82,19 @@ export function MainLayout({ children }: MainLayoutProps) {
       label: 'Users',
     },
     {
+      key: '/departments',
+      icon: <ApartmentOutlined />,
+      label: 'Departments',
+    },
+    {
       key: '/roles',
       icon: <SafetyOutlined />,
       label: 'Roles',
+    },
+    {
+      key: '/organizations',
+      icon: <BankOutlined />,
+      label: 'Organizations',
     },
     {
       key: '/settings',
@@ -144,9 +158,41 @@ export function MainLayout({ children }: MainLayoutProps) {
           justifyContent: 'center',
           color: 'white',
           fontSize: collapsed ? 16 : 20,
-          fontWeight: 'bold'
+          fontWeight: 'bold',
+          padding: '0 16px'
         }}>
-          {collapsed ? 'CRM' : 'CRM System'}
+          {collapsed ? (
+            settings?.company_logo ? (
+              <img 
+                src={settings.company_logo} 
+                alt={settings.company_name || 'CRM'} 
+                style={{ 
+                  height: 32, 
+                  width: 32, 
+                  objectFit: 'contain',
+                  borderRadius: 4
+                }} 
+              />
+            ) : (
+              'CRM'
+            )
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              {settings?.company_logo && (
+                <img 
+                  src={settings.company_logo} 
+                  alt={settings.company_name || 'CRM System'} 
+                  style={{ 
+                    height: 32, 
+                    width: 32, 
+                    objectFit: 'contain',
+                    borderRadius: 4
+                  }} 
+                />
+              )}
+              <span>{settings?.company_name || 'CRM System'}</span>
+            </div>
+          )}
         </div>
         <Menu
           theme="dark"

@@ -26,11 +26,17 @@ export function PermissionGuard({
   loading = <Spin size="small" />,
   requireAll = false,
 }: PermissionGuardProps) {
-  const { loading: permissionsLoading, error } = usePermissions();
+  const { loading: permissionsLoading, error, hasPermission: checkPermission, hasRole: checkRole } = usePermissions();
+  
+  // Always call hooks but only use results when needed
+  const singlePermissionResult = usePermission(permission || 'users.read' as PermissionName);
+  const multiplePermissionsResult = useAnyPermission(permissions || []);
+  const singleRoleResult = useRole(role || 'user' as RoleName);
+  const multipleRolesResult = useAnyRole(roles || []);
 
   // Single permission check
   if (permission) {
-    const { hasPermission, loading: singleLoading } = usePermission(permission);
+    const { hasPermission, loading: singleLoading } = singlePermissionResult;
     
     if (singleLoading || permissionsLoading) {
       return <>{loading}</>;
@@ -45,7 +51,7 @@ export function PermissionGuard({
 
   // Multiple permissions check
   if (permissions && permissions.length > 0) {
-    const { hasAnyPermission, loading: multipleLoading } = useAnyPermission(permissions);
+    const { hasAnyPermission, loading: multipleLoading } = multiplePermissionsResult;
     
     if (multipleLoading || permissionsLoading) {
       return <>{loading}</>;
@@ -57,8 +63,7 @@ export function PermissionGuard({
     
     if (requireAll) {
       // Check if user has ALL permissions
-      const { hasPermission } = usePermissions();
-      const hasAllPermissions = permissions.every(perm => hasPermission(perm));
+      const hasAllPermissions = permissions.every(perm => checkPermission(perm));
       return hasAllPermissions ? <>{children}</> : <>{fallback}</>;
     } else {
       // Check if user has ANY permission
@@ -68,7 +73,7 @@ export function PermissionGuard({
 
   // Single role check
   if (role) {
-    const { hasRole, loading: roleLoading } = useRole(role);
+    const { hasRole, loading: roleLoading } = singleRoleResult;
     
     if (roleLoading || permissionsLoading) {
       return <>{loading}</>;
@@ -83,7 +88,7 @@ export function PermissionGuard({
 
   // Multiple roles check
   if (roles && roles.length > 0) {
-    const { hasAnyRole, loading: rolesLoading } = useAnyRole(roles);
+    const { hasAnyRole, loading: rolesLoading } = multipleRolesResult;
     
     if (rolesLoading || permissionsLoading) {
       return <>{loading}</>;
@@ -95,8 +100,7 @@ export function PermissionGuard({
     
     if (requireAll) {
       // Check if user has ALL roles
-      const { hasRole } = usePermissions();
-      const hasAllRoles = roles.every(role => hasRole(role));
+      const hasAllRoles = roles.every(roleName => checkRole(roleName));
       return hasAllRoles ? <>{children}</> : <>{fallback}</>;
     } else {
       // Check if user has ANY role

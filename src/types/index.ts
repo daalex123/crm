@@ -1,3 +1,45 @@
+export interface Organization {
+  id: string;
+  name: string;
+  description?: string;
+  website?: string;
+  email?: string;
+  phone?: string;
+  address?: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+  };
+  industry?: string;
+  size?: 'startup' | 'small' | 'medium' | 'large' | 'enterprise';
+  logo_url?: string;
+  settings?: {
+    timezone?: string;
+    currency?: string;
+    date_format?: string;
+    time_format?: '12h' | '24h';
+    language?: string;
+    notifications?: {
+      email: boolean;
+      sms: boolean;
+      push: boolean;
+    };
+    features?: {
+      projects: boolean;
+      tasks: boolean;
+      time_tracking: boolean;
+      file_management: boolean;
+      reporting: boolean;
+    };
+  };
+  status: 'active' | 'inactive' | 'suspended';
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+}
+
 export interface Customer {
   id: string;
   name: string;
@@ -149,6 +191,127 @@ export interface User {
   roles?: Role[];
   assigned_at?: string;
   user_roles?: UserRole[];
+  departments?: UserDepartment[];
+}
+
+// Department Types
+export interface Department {
+  id: string;
+  name: string;
+  description?: string;
+  manager_id?: string;
+  parent_department_id?: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by: string;
+  manager?: User;
+  parent_department?: Department;
+  sub_departments?: Department[];
+  user_count?: number;
+  users?: UserDepartment[];
+}
+
+export interface UserDepartment {
+  id: string;
+  user_id: string;
+  department_id: string;
+  role: 'member' | 'manager' | 'head';
+  assigned_by: string;
+  assigned_at: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  user?: User;
+  department?: Department;
+}
+
+// CRM Settings Types
+export interface CRMSettings {
+  id: string;
+  company_name: string;
+  company_logo?: string;
+  company_favicon?: string;
+  company_description?: string;
+  company_website?: string;
+  company_email?: string;
+  company_phone?: string;
+  company_address?: {
+    street: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+  };
+  social_media?: {
+    facebook?: string;
+    twitter?: string;
+    linkedin?: string;
+    instagram?: string;
+  };
+  branding?: {
+    primary_color: string;
+    secondary_color: string;
+    accent_color: string;
+    font_family: string;
+  };
+  system_settings?: {
+    timezone: string;
+    currency: string;
+    date_format: string;
+    time_format: '12h' | '24h';
+    language: string;
+    items_per_page: number;
+    session_timeout: number;
+    password_policy: {
+      min_length: number;
+      require_uppercase: boolean;
+      require_lowercase: boolean;
+      require_numbers: boolean;
+      require_symbols: boolean;
+    };
+  };
+  email_settings?: {
+    smtp_host: string;
+    smtp_port: number;
+    smtp_username: string;
+    smtp_password: string;
+    smtp_secure: boolean;
+    from_name: string;
+    from_email: string;
+    reply_to_email: string;
+  };
+  notification_settings?: {
+    email_notifications: boolean;
+    sms_notifications: boolean;
+    push_notifications: boolean;
+    desktop_notifications: boolean;
+    notification_sound: boolean;
+  };
+  security_settings?: {
+    two_factor_auth: boolean;
+    ip_whitelist: string[];
+    session_timeout: number;
+    password_expiry_days: number;
+    failed_login_attempts: number;
+    account_lockout_duration: number;
+  };
+  backup_settings?: {
+    auto_backup: boolean;
+    backup_frequency: 'daily' | 'weekly' | 'monthly';
+    backup_retention_days: number;
+    backup_location: string;
+  };
+  integration_settings?: {
+    google_analytics_id?: string;
+    facebook_pixel_id?: string;
+    google_maps_api_key?: string;
+    stripe_public_key?: string;
+    stripe_secret_key?: string;
+  };
+  created_at: string;
+  updated_at: string;
+  updated_by: string;
 }
 
 // Permission checking types
@@ -169,6 +332,8 @@ export type PermissionName =
   | 'dashboard.view' | 'dashboard.view_all'
   // Role Management
   | 'roles.create' | 'roles.read' | 'roles.update' | 'roles.delete'
+  // Department Management
+  | 'departments.create' | 'departments.read' | 'departments.update' | 'departments.delete' | 'departments.assign_users'
   // Permission Management
   | 'permissions.read'
   // Reports
@@ -176,7 +341,12 @@ export type PermissionName =
   // Project Management
   | 'projects.read' | 'projects.create' | 'projects.update' | 'projects.delete' | 'projects.read_all'
   | 'projects.manage_team' | 'projects.manage_milestones' | 'projects.manage_tasks'
-  | 'projects.manage_files' | 'projects.manage_time' | 'projects.view_reports' | 'projects.manage_templates';
+  | 'projects.manage_files' | 'projects.manage_time' | 'projects.track_time' | 'projects.manage_comments'
+  | 'projects.view_analytics' | 'projects.view_reports' | 'projects.manage_templates'
+  // Organization Management
+  | 'organizations.create' | 'organizations.read' | 'organizations.update' | 'organizations.delete' | 'organizations.read_all'
+  // CRM Settings Management
+  | 'crm_settings.read' | 'crm_settings.update';
 
 export type RoleName = 'super_admin' | 'admin' | 'manager' | 'sales_rep' | 'viewer';
 

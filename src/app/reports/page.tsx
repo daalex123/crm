@@ -18,7 +18,7 @@ import {
   RiseOutlined, 
   DollarOutlined, 
   CheckSquareOutlined, 
-  TargetOutlined
+  TrophyOutlined
 } from '@ant-design/icons';
 
 const { Title, Text } = Typography;
@@ -118,7 +118,7 @@ export default function ReportsPage() {
                 title="Win Rate"
                 value={winRate}
                 suffix="%"
-                prefix={<TargetOutlined />}
+                prefix={<TrophyOutlined />}
                 valueStyle={{ color: '#722ed1' }}
               />
             </Card>

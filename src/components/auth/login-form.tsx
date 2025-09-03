@@ -194,7 +194,7 @@ export function LoginForm({ onSwitchToSignup, onResetAttempts }: LoginFormProps)
       <Divider />
 
       <div style={{ textAlign: 'center' }}>
-        <Text type="secondary">Don't have an account? </Text>
+        <Text type="secondary">Don&apos;t have an account? </Text>
         <Link onClick={() => {
           setLoginAttempts(0);
           onSwitchToSignup();

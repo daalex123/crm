@@ -317,7 +317,7 @@ export default function ContactsPage() {
 
         {/* Contact Form Modal */}
         <ContactForm
-          contact={editingContact}
+          contact={editingContact || undefined}
           customers={customers}
           isOpen={isFormOpen}
           onClose={() => {

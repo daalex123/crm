@@ -100,7 +100,7 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json();
-    let { 
+    const { 
       name, 
       description, 
       status, 

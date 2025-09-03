@@ -300,7 +300,7 @@ export default function CustomersPage() {
 
         {/* Customer Form Modal */}
         <CustomerForm
-          customer={editingCustomer}
+          customer={editingCustomer || undefined}
           isOpen={isFormOpen}
           onClose={() => {
             setIsFormOpen(false);

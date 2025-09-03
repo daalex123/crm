@@ -99,32 +99,33 @@ export async function calculateProjectProgress(projectId: string): Promise<Progr
     budget: 0.1
   };
 
-  // Only include components that have data
-  let totalWeight = 0;
+  // Calculate weighted sum
   let weightedSum = 0;
+  let hasAnyData = false;
 
   if (totalTasks > 0) {
     weightedSum += taskProgress * weights.tasks;
-    totalWeight += weights.tasks;
+    hasAnyData = true;
   }
 
   if (totalMilestones > 0) {
     weightedSum += milestoneProgress * weights.milestones;
-    totalWeight += weights.milestones;
+    hasAnyData = true;
   }
 
   if (estimatedHours > 0) {
     weightedSum += timeProgress * weights.time;
-    totalWeight += weights.time;
+    hasAnyData = true;
   }
 
   if (budget > 0) {
     weightedSum += budgetProgress * weights.budget;
-    totalWeight += weights.budget;
+    hasAnyData = true;
   }
 
   // If no components have data, default to 0
-  const overallProgress = totalWeight > 0 ? Math.round(weightedSum / totalWeight) : 0;
+  // Otherwise, use the weighted sum (which already accounts for the weights)
+  const overallProgress = hasAnyData ? Math.round(weightedSum) : 0;
 
   return {
     overallProgress,

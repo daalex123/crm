@@ -438,7 +438,7 @@ export default function ProjectsPage() {
 
             {/* Project Form Modal */}
             <ProjectForm
-              project={editingProject}
+              project={editingProject || undefined}
               isOpen={isProjectFormOpen}
               onClose={() => {
                 setIsProjectFormOpen(false);

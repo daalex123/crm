@@ -31,9 +31,11 @@ import {
   FilePdfOutlined,
   FileExcelOutlined,
   FileWordOutlined,
-  FileZipOutlined
+  FileZipOutlined,
+  EyeOutlined
 } from '@ant-design/icons';
 import { ProjectFile, ProjectTask } from '@/types';
+import { FilePreview } from './file-preview';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -54,6 +56,8 @@ export function FileManager({ projectId, taskId, isOpen, onClose }: FileManagerP
   const [uploadProgress, setUploadProgress] = useState(0);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingFile, setEditingFile] = useState<ProjectFile | null>(null);
+  const [previewFile, setPreviewFile] = useState<ProjectFile | null>(null);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [form] = Form.useForm();
 
   useEffect(() => {
@@ -190,10 +194,45 @@ export function FileManager({ projectId, taskId, isOpen, onClose }: FileManagerP
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const getFileExtension = (fileName: string, fileType?: string) => {
+    if (fileName && fileName.includes('.')) {
+      const extension = fileName.split('.').pop()?.toUpperCase();
+      return extension ? `.${extension}` : 'Unknown';
+    }
+    
+    // Fallback to MIME type mapping if no extension in filename
+    if (fileType) {
+      const type = fileType.toLowerCase();
+      if (type.includes('image/jpeg')) return '.JPG';
+      if (type.includes('image/png')) return '.PNG';
+      if (type.includes('image/gif')) return '.GIF';
+      if (type.includes('image/webp')) return '.WEBP';
+      if (type.includes('application/pdf')) return '.PDF';
+      if (type.includes('application/msword')) return '.DOC';
+      if (type.includes('application/vnd.openxmlformats-officedocument.wordprocessingml.document')) return '.DOCX';
+      if (type.includes('application/vnd.ms-excel')) return '.XLS';
+      if (type.includes('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')) return '.XLSX';
+      if (type.includes('application/vnd.ms-powerpoint')) return '.PPT';
+      if (type.includes('application/vnd.openxmlformats-officedocument.presentationml.presentation')) return '.PPTX';
+      if (type.includes('text/plain')) return '.TXT';
+      if (type.includes('text/csv')) return '.CSV';
+      if (type.includes('application/json')) return '.JSON';
+      if (type.includes('application/zip')) return '.ZIP';
+      if (type.includes('application/x-rar-compressed')) return '.RAR';
+    }
+    
+    return 'Unknown';
+  };
+
   // Calculate file statistics
   const totalFiles = files.length;
   const totalSize = files.reduce((sum, file) => sum + (file.file_size || 0), 0);
-  const fileTypes = [...new Set(files.map(file => file.file_type))].length;
+  const fileTypes = [...new Set(files.map(file => getFileExtension(file.file_name, file.file_type)))].length;
+
+  const handlePreview = (file: ProjectFile) => {
+    setPreviewFile(file);
+    setIsPreviewOpen(true);
+  };
 
   const columns = [
     {
@@ -203,7 +242,16 @@ export function FileManager({ projectId, taskId, isOpen, onClose }: FileManagerP
         <Space>
           {getFileIcon(record.file_type || '')}
           <div>
-            <div style={{ fontWeight: 500 }}>{record.file_name}</div>
+            <div 
+              style={{ 
+                fontWeight: 500, 
+                cursor: 'pointer',
+                color: '#1890ff'
+              }}
+              onClick={() => handlePreview(record)}
+            >
+              {record.file_name}
+            </div>
             {record.description && (
               <Text type="secondary" style={{ fontSize: 12 }}>
                 {record.description}
@@ -223,8 +271,8 @@ export function FileManager({ projectId, taskId, isOpen, onClose }: FileManagerP
       title: 'Type',
       dataIndex: 'file_type',
       key: 'file_type',
-      render: (type: string) => (
-        <Tag>{type || 'Unknown'}</Tag>
+      render: (type: string, record: ProjectFile) => (
+        <Tag>{getFileExtension(record.file_name, type)}</Tag>
       ),
     },
     {
@@ -258,6 +306,14 @@ export function FileManager({ projectId, taskId, isOpen, onClose }: FileManagerP
       key: 'actions',
       render: (record: ProjectFile) => (
         <Space>
+          <Button
+            type="text"
+            icon={<EyeOutlined />}
+            onClick={() => handlePreview(record)}
+            title="Preview"
+          >
+            Preview
+          </Button>
           <Button
             type="text"
             icon={<DownloadOutlined />}
@@ -308,7 +364,8 @@ export function FileManager({ projectId, taskId, isOpen, onClose }: FileManagerP
       open={isOpen}
       onCancel={onClose}
       footer={null}
-      width={1200}
+      width={1100}
+      style={{ top: 20 }}
     >
       {/* File Statistics */}
       <Row gutter={16} style={{ marginBottom: 24 }}>
@@ -380,6 +437,17 @@ export function FileManager({ projectId, taskId, isOpen, onClose }: FileManagerP
           }}
         />
       </Card>
+
+      {/* File Preview Modal */}
+      <FilePreview
+        file={previewFile}
+        projectId={projectId}
+        isOpen={isPreviewOpen}
+        onClose={() => {
+          setIsPreviewOpen(false);
+          setPreviewFile(null);
+        }}
+      />
     </Modal>
   );
 }

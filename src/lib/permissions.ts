@@ -64,6 +64,13 @@ export const Permissions = {
   canUpdateRoles: () => hasPermission('roles.update'),
   canDeleteRoles: () => hasPermission('roles.delete'),
 
+  // Department Management
+  canCreateDepartments: () => hasPermission('departments.create'),
+  canReadDepartments: () => hasPermission('departments.read'),
+  canUpdateDepartments: () => hasPermission('departments.update'),
+  canDeleteDepartments: () => hasPermission('departments.delete'),
+  canAssignUsersToDepartments: () => hasPermission('departments.assign_users'),
+
   // Permission Management
   canReadPermissions: () => hasPermission('permissions.read'),
 

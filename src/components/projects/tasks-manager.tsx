@@ -39,6 +39,7 @@ import { ProjectTask, ProjectMilestone, User } from '@/types';
 import { TimeTracking } from './time-tracking';
 import { FileManager } from './file-manager';
 import { CommentsManager } from './comments-manager';
+import { PermissionGuard } from '@/components/auth/permission-guard';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
@@ -333,49 +334,63 @@ export function TasksManager({ projectId, isOpen, onClose }: TasksManagerProps) 
       key: 'actions',
       render: (record: ProjectTask) => (
         <Space>
-          <Button
-            type="text"
-            icon={<EditOutlined />}
-            onClick={() => handleEditTask(record)}
-          >
-            Edit
-          </Button>
-          <Button
-            type="text"
-            icon={<ClockCircleOutlined />}
-            onClick={() => handleTimeTracking(record.id)}
-          >
-            Time
-          </Button>
-          <Button
-            type="text"
-            icon={<FileOutlined />}
-            onClick={() => handleFileManager(record.id)}
-          >
-            Files
-          </Button>
-          <Button
-            type="text"
-            icon={<MessageOutlined />}
-            onClick={() => handleCommentsManager(record.id)}
-          >
-            Comments
-          </Button>
-          <Popconfirm
-            title="Delete Task"
-            description="Are you sure you want to delete this task?"
-            onConfirm={() => handleDeleteTask(record.id)}
-            okText="Yes"
-            cancelText="No"
-          >
+          <PermissionGuard permission="projects.manage_tasks">
             <Button
               type="text"
-              danger
-              icon={<DeleteOutlined />}
+              icon={<EditOutlined />}
+              onClick={() => handleEditTask(record)}
             >
-              Delete
+              Edit
             </Button>
-          </Popconfirm>
+          </PermissionGuard>
+          
+          <PermissionGuard permission="projects.track_time">
+            <Button
+              type="text"
+              icon={<ClockCircleOutlined />}
+              onClick={() => handleTimeTracking(record.id)}
+            >
+              Time
+            </Button>
+          </PermissionGuard>
+          
+          <PermissionGuard permission="projects.manage_files">
+            <Button
+              type="text"
+              icon={<FileOutlined />}
+              onClick={() => handleFileManager(record.id)}
+            >
+              Files
+            </Button>
+          </PermissionGuard>
+          
+          <PermissionGuard permission="projects.manage_comments">
+            <Button
+              type="text"
+              icon={<MessageOutlined />}
+              onClick={() => handleCommentsManager(record.id)}
+            >
+              Comments
+            </Button>
+          </PermissionGuard>
+          
+          <PermissionGuard permission="projects.manage_tasks">
+            <Popconfirm
+              title="Delete Task"
+              description="Are you sure you want to delete this task?"
+              onConfirm={() => handleDeleteTask(record.id)}
+              okText="Yes"
+              cancelText="No"
+            >
+              <Button
+                type="text"
+                danger
+                icon={<DeleteOutlined />}
+              >
+                Delete
+              </Button>
+            </Popconfirm>
+          </PermissionGuard>
         </Space>
       ),
     },
@@ -441,13 +456,15 @@ export function TasksManager({ projectId, isOpen, onClose }: TasksManagerProps) 
       <Card
         title="Tasks List"
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleCreateTask}
-          >
-            Add Task
-          </Button>
+          <PermissionGuard permission="projects.manage_tasks">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleCreateTask}
+            >
+              Add Task
+            </Button>
+          </PermissionGuard>
         }
       >
         <Table

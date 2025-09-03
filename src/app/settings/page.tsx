@@ -11,23 +11,32 @@ import {
   Typography, 
   Row, 
   Col,
-  message
+  message,
+  Space
 } from 'antd';
 import { 
   UserOutlined, 
   BellOutlined, 
   SafetyOutlined, 
-  DatabaseOutlined 
+  DatabaseOutlined,
+  SettingOutlined,
+  ArrowRightOutlined
 } from '@ant-design/icons';
+import { useRouter } from 'next/navigation';
 
 const { Title, Text } = Typography;
 const { Option } = Select;
 
 export default function SettingsPage() {
   const [form] = Form.useForm();
+  const router = useRouter();
 
   const handleSubmit = (values: any) => {
     message.success('Settings saved successfully!');
+  };
+
+  const handleNavigateToCRMSettings = () => {
+    router.push('/settings/crm');
   };
 
   return (
@@ -37,6 +46,28 @@ export default function SettingsPage() {
           <Title level={2} style={{ margin: 0 }}>Settings</Title>
           <Text type="secondary">Manage your CRM system preferences</Text>
         </div>
+
+        {/* CRM Settings Navigation */}
+        <Card style={{ marginBottom: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <Title level={4} style={{ margin: 0, marginBottom: 8 }}>
+                <SettingOutlined style={{ marginRight: 8 }} />
+                CRM System Settings
+              </Title>
+              <Text type="secondary">
+                Configure company information, branding, system preferences, and integrations
+              </Text>
+            </div>
+            <Button 
+              type="primary" 
+              icon={<ArrowRightOutlined />}
+              onClick={handleNavigateToCRMSettings}
+            >
+              Configure CRM Settings
+            </Button>
+          </div>
+        </Card>
 
         <Row gutter={[16, 16]}>
           {/* Profile Settings */}

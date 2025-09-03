@@ -6,6 +6,7 @@ import { AuthGuard } from '@/components/auth/auth-guard';
 import { PermissionGuard } from '@/components/auth/permission-guard';
 import { UserRoleAssignment } from '@/components/users/user-role-assignment';
 import { UserForm } from '@/components/users/user-form';
+import { UserDepartmentAssignment } from '@/components/users/user-department-assignment';
 import { RolesSetupStatus } from '@/components/setup/roles-setup-status';
 import { User } from '@/types';
 import { 
@@ -28,7 +29,8 @@ import {
   TeamOutlined,
   PlusOutlined,
   EditOutlined,
-  DeleteOutlined
+  DeleteOutlined,
+  ApartmentOutlined
 } from '@ant-design/icons';
 
 const { Title, Text } = Typography;
@@ -39,6 +41,7 @@ export default function UsersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isRoleAssignmentOpen, setIsRoleAssignmentOpen] = useState(false);
+  const [isDepartmentAssignmentOpen, setIsDepartmentAssignmentOpen] = useState(false);
   const [isUserFormOpen, setIsUserFormOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<User | null>(null);
   const [formLoading, setFormLoading] = useState(false);
@@ -86,6 +89,11 @@ export default function UsersPage() {
   const handleAssignRoles = (user: User) => {
     setSelectedUser(user);
     setIsRoleAssignmentOpen(true);
+  };
+
+  const handleAssignDepartments = (user: User) => {
+    setSelectedUser(user);
+    setIsDepartmentAssignmentOpen(true);
   };
 
   const handleCreateUser = () => {
@@ -228,6 +236,34 @@ export default function UsersPage() {
       ),
     },
     {
+      title: 'Departments',
+      key: 'departments',
+      render: (record: User) => (
+        <div>
+          {record.departments && record.departments.length > 0 ? (
+            <Space wrap>
+              {record.departments.slice(0, 2).map((dept, index) => (
+                <Tag 
+                  key={dept.id || index} 
+                  color="purple"
+                  icon={<ApartmentOutlined />}
+                >
+                  {dept.department?.name || 'Unknown Department'}
+                </Tag>
+              ))}
+              {record.departments.length > 2 && (
+                <Tag color="default">
+                  +{record.departments.length - 2} more
+                </Tag>
+              )}
+            </Space>
+          ) : (
+            <Text type="secondary">No departments</Text>
+          )}
+        </div>
+      ),
+    },
+    {
       title: 'Role Count',
       key: 'roleCount',
       render: (record: User) => (
@@ -268,6 +304,15 @@ export default function UsersPage() {
               onClick={() => handleAssignRoles(record)}
             >
               Manage Roles
+            </Button>
+          </PermissionGuard>
+          <PermissionGuard permission="departments.assign_users">
+            <Button 
+              size="small"
+              icon={<ApartmentOutlined />}
+              onClick={() => handleAssignDepartments(record)}
+            >
+              Departments
             </Button>
           </PermissionGuard>
           <PermissionGuard permission="users.update">
@@ -366,6 +411,32 @@ export default function UsersPage() {
                   fetchUsers(); // Refresh users data
                 }}
               />
+            )}
+
+            {/* User Department Assignment Modal */}
+            {selectedUser && (
+              <Modal
+                title={
+                  <Space>
+                    <ApartmentOutlined />
+                    Department Assignments - {selectedUser.full_name || selectedUser.email}
+                  </Space>
+                }
+                open={isDepartmentAssignmentOpen}
+                onCancel={() => {
+                  setIsDepartmentAssignmentOpen(false);
+                  setSelectedUser(null);
+                }}
+                footer={null}
+                width={800}
+              >
+                <UserDepartmentAssignment
+                  user={selectedUser}
+                  onUpdate={() => {
+                    fetchUsers(); // Refresh users data
+                  }}
+                />
+              </Modal>
             )}
 
             {/* User Form Modal */}

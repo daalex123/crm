@@ -194,7 +194,7 @@ export async function DELETE(
     if (rolesError) {
       console.error('Error checking user roles:', rolesError);
     } else {
-      const hasSuperAdmin = userRoles?.some(ur => ur.roles?.name === 'super_admin');
+      const hasSuperAdmin = userRoles?.some((ur: any) => ur.roles?.name === 'super_admin');
       if (hasSuperAdmin) {
         return NextResponse.json({ error: 'Cannot delete super admin users' }, { status: 400 });
       }

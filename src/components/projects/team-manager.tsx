@@ -27,6 +27,7 @@ import {
   SearchOutlined
 } from '@ant-design/icons';
 import { ProjectTeamMember, User } from '@/types';
+import { PermissionGuard } from '@/components/auth/permission-guard';
 import dayjs from 'dayjs';
 
 const { Option } = Select;
@@ -210,21 +211,23 @@ export function TeamManager({ projectId, isOpen, onClose }: TeamManagerProps) {
       title: 'Actions',
       key: 'actions',
       render: (record: ProjectTeamMember) => (
-        <Popconfirm
-          title="Remove Team Member"
-          description="Are you sure you want to remove this team member?"
-          onConfirm={() => handleRemoveTeamMember(record.id)}
-          okText="Yes"
-          cancelText="No"
-        >
-          <Button
-            type="text"
-            danger
-            icon={<DeleteOutlined />}
+        <PermissionGuard permission="projects.manage_team">
+          <Popconfirm
+            title="Remove Team Member"
+            description="Are you sure you want to remove this team member?"
+            onConfirm={() => handleRemoveTeamMember(record.id)}
+            okText="Yes"
+            cancelText="No"
           >
-            Remove
-          </Button>
-        </Popconfirm>
+            <Button
+              type="text"
+              danger
+              icon={<DeleteOutlined />}
+            >
+              Remove
+            </Button>
+          </Popconfirm>
+        </PermissionGuard>
       ),
     },
   ];
@@ -263,13 +266,15 @@ export function TeamManager({ projectId, isOpen, onClose }: TeamManagerProps) {
       <Card
         title="Team Members"
         extra={
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAddTeamMember}
-          >
-            Add Team Member
-          </Button>
+          <PermissionGuard permission="projects.manage_team">
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAddTeamMember}
+            >
+              Add Team Member
+            </Button>
+          </PermissionGuard>
         }
       >
         <Table

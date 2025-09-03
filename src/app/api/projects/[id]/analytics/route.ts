@@ -133,7 +133,7 @@ export async function GET(
       const avgTimePerDay = Math.round(totalTime / daysSinceStart);
 
       // Group by user
-      const timeByUser = timeEntries?.reduce((acc: any, entry) => {
+      const timeByUser = timeEntries?.reduce((acc: any, entry: any) => {
         const userId = entry.user?.id || 'unknown';
         const userName = entry.user?.full_name || entry.user?.email || 'Unknown User';
         
@@ -231,7 +231,7 @@ export async function GET(
       const avgTasksPerMember = teamMembersCount > 0 ? Math.round((tasks?.length || 0) / teamMembersCount) : 0;
 
       // Calculate team performance
-      const teamPerformance = teamMembers?.map(member => {
+      const teamPerformance = teamMembers?.map((member: any) => {
         const userId = member.user?.id;
         const userName = member.user?.full_name || member.user?.email || 'Unknown User';
         
@@ -239,7 +239,7 @@ export async function GET(
         const completedTasks = assignedTasks.filter(t => t.status === 'completed');
         const completionRate = assignedTasks.length > 0 ? Math.round((completedTasks.length / assignedTasks.length) * 100) : 0;
         
-        const timeLogged = timeEntries?.filter(t => t.user?.id === userId).reduce((sum, entry) => sum + (entry.duration_minutes || 0), 0) || 0;
+        const timeLogged = timeEntries?.filter((t: any) => t.user?.id === userId).reduce((sum: number, entry: any) => sum + (entry.duration_minutes || 0), 0) || 0;
         
         return {
           member: userName,

@@ -1,13 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Modal, Form, Input, Select, DatePicker, InputNumber, Button, message, Space } from 'antd';
+import { Modal, Form, Input, Select, DatePicker, InputNumber, Button, message, Space, Typography } from 'antd';
 import { Project, Customer, User, ProjectTemplate } from '@/types';
 import { TemplatesManager } from './templates-manager';
 import dayjs from 'dayjs';
 
 const { TextArea } = Input;
 const { Option } = Select;
+const { Text } = Typography;
 
 interface ProjectFormProps {
   project?: Project;
@@ -39,7 +40,6 @@ export function ProjectForm({ project, isOpen, onClose, onSubmit, loading = fals
           end_date: project.end_date ? dayjs(project.end_date) : null,
           budget: project.budget,
           actual_cost: project.actual_cost,
-          progress: project.progress,
           client_id: project.client_id,
           project_manager_id: project.project_manager_id
         });
@@ -285,22 +285,18 @@ export function ProjectForm({ project, isOpen, onClose, onSubmit, loading = fals
           </Form.Item>
         </div>
 
-        <Form.Item
-          name="progress"
-          label="Progress (%)"
-          rules={[
-            { type: 'number', min: 0, max: 100, message: 'Progress must be between 0 and 100' }
-          ]}
-        >
-          <InputNumber
-            style={{ width: '100%' }}
-            placeholder="Enter progress percentage"
-            min={0}
-            max={100}
-            formatter={value => `${value}%`}
-            parser={value => value!.replace('%', '')}
-          />
-        </Form.Item>
+        {/* Progress is calculated automatically based on tasks and milestones */}
+        <div style={{ 
+          padding: '12px', 
+          backgroundColor: '#f6ffed', 
+          border: '1px solid #b7eb8f', 
+          borderRadius: '6px',
+          marginBottom: '16px'
+        }}>
+          <Text type="secondary">
+            <strong>Note:</strong> Project progress is calculated automatically based on task completion, milestones, time tracking, and budget utilization. No manual input needed.
+          </Text>
+        </div>
 
         <div style={{ display: 'flex', gap: '16px' }}>
           <Form.Item

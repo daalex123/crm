@@ -37,6 +37,7 @@ import { TimeTracking } from './time-tracking';
 import { FileManager } from './file-manager';
 import { CommentsManager } from './comments-manager';
 import { ProjectAnalytics } from './project-analytics';
+import { PermissionGuard } from '@/components/auth/permission-guard';
 import dayjs from 'dayjs';
 
 const { Title, Text } = Typography;
@@ -106,6 +107,26 @@ export function ProjectDetails({
     }
   };
 
+  const handleDebugProgress = async () => {
+    try {
+      const response = await fetch(`/api/projects/${project.id}/progress`);
+      if (response.ok) {
+        const data = await response.json();
+        console.log('=== Progress Debug Info ===');
+        console.log('Current Progress:', data.overallProgress);
+        console.log('Task Progress:', data.taskProgress);
+        console.log('Milestone Progress:', data.milestoneProgress);
+        console.log('Time Progress:', data.timeProgress);
+        console.log('Budget Progress:', data.budgetProgress);
+        console.log('Breakdown:', data.breakdown);
+        console.log('========================');
+        message.info('Progress debug info logged to console');
+      }
+    } catch (error) {
+      console.error('Error getting progress debug info:', error);
+    }
+  };
+
   const formatCurrency = (amount?: number) => {
     if (!amount) return '$0.00';
     return new Intl.NumberFormat('en-US', {
@@ -144,61 +165,96 @@ export function ProjectDetails({
           </Col>
           <Col>
             <Space>
-              <Button 
-                icon={<TeamOutlined />}
-                onClick={() => setIsTeamManagerOpen(true)}
-              >
-                Manage Team
-              </Button>
-              <Button 
-                icon={<CheckSquareOutlined />}
-                onClick={() => setIsMilestonesManagerOpen(true)}
-              >
-                Manage Milestones
-              </Button>
-              <Button 
-                icon={<FileTextOutlined />}
-                onClick={() => setIsTasksManagerOpen(true)}
-              >
-                Manage Tasks
-              </Button>
-              <Button 
-                icon={<ClockCircleOutlined />}
-                onClick={() => setIsTimeTrackingOpen(true)}
-              >
-                Time Tracking
-              </Button>
-              <Button 
-                icon={<FileTextOutlined />}
-                onClick={() => setIsFileManagerOpen(true)}
-              >
-                Files
-              </Button>
-              <Button 
-                icon={<MessageOutlined />}
-                onClick={() => setIsCommentsManagerOpen(true)}
-              >
-                Comments
-              </Button>
-              <Button 
-                icon={<BarChartOutlined />}
-                onClick={() => setIsAnalyticsOpen(true)}
-              >
-                Analytics
-              </Button>
-              <Button 
-                icon={<ReloadOutlined />}
-                onClick={handleUpdateProgress}
-                loading={isUpdatingProgress}
-                title="Recalculate project progress based on tasks and milestones"
-              >
-                Update Progress
-              </Button>
-              {onEdit && (
-                <Button type="primary" onClick={onEdit}>
-                  Edit Project
+              <PermissionGuard permission="projects.manage_team">
+                <Button 
+                  icon={<TeamOutlined />}
+                  onClick={() => setIsTeamManagerOpen(true)}
+                >
+                  Manage Team
                 </Button>
-              )}
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.manage_milestones">
+                <Button 
+                  icon={<CheckSquareOutlined />}
+                  onClick={() => setIsMilestonesManagerOpen(true)}
+                >
+                  Manage Milestones
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.manage_tasks">
+                <Button 
+                  icon={<FileTextOutlined />}
+                  onClick={() => setIsTasksManagerOpen(true)}
+                >
+                  Manage Tasks
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.track_time">
+                <Button 
+                  icon={<ClockCircleOutlined />}
+                  onClick={() => setIsTimeTrackingOpen(true)}
+                >
+                  Time Tracking
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.manage_files">
+                <Button 
+                  icon={<FileTextOutlined />}
+                  onClick={() => setIsFileManagerOpen(true)}
+                >
+                  Files
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.manage_comments">
+                <Button 
+                  icon={<MessageOutlined />}
+                  onClick={() => setIsCommentsManagerOpen(true)}
+                >
+                  Comments
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.view_analytics">
+                <Button 
+                  icon={<BarChartOutlined />}
+                  onClick={() => setIsAnalyticsOpen(true)}
+                >
+                  Analytics
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.update">
+                <Button 
+                  icon={<ReloadOutlined />}
+                  onClick={handleUpdateProgress}
+                  loading={isUpdatingProgress}
+                  title="Recalculate project progress based on tasks and milestones"
+                >
+                  Update Progress
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.update">
+                <Button 
+                  onClick={handleDebugProgress}
+                  title="Debug progress calculation (check console)"
+                >
+                  Debug Progress
+                </Button>
+              </PermissionGuard>
+              
+              <PermissionGuard permission="projects.update">
+                {onEdit && (
+                  <Button type="primary" onClick={onEdit}>
+                    Edit Project
+                  </Button>
+                )}
+              </PermissionGuard>
             </Space>
           </Col>
         </Row>
@@ -226,6 +282,9 @@ export function ProjectDetails({
               style={{ marginTop: 8 }}
               strokeColor={project.progress >= 80 ? '#52c41a' : project.progress >= 50 ? '#1890ff' : '#ff4d4f'}
             />
+            <Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 4 }}>
+              Auto-calculated from tasks & milestones
+            </Text>
           </Card>
         </Col>
         <Col span={6}>
@@ -447,47 +506,61 @@ export function ProjectDetails({
       )}
 
       {/* Management Modals */}
-      <TeamManager
-        projectId={project.id}
-        isOpen={isTeamManagerOpen}
-        onClose={() => setIsTeamManagerOpen(false)}
-      />
+      <PermissionGuard permission="projects.manage_team">
+        <TeamManager
+          projectId={project.id}
+          isOpen={isTeamManagerOpen}
+          onClose={() => setIsTeamManagerOpen(false)}
+        />
+      </PermissionGuard>
 
-      <MilestonesManager
-        projectId={project.id}
-        isOpen={isMilestonesManagerOpen}
-        onClose={() => setIsMilestonesManagerOpen(false)}
-      />
+      <PermissionGuard permission="projects.manage_milestones">
+        <MilestonesManager
+          projectId={project.id}
+          isOpen={isMilestonesManagerOpen}
+          onClose={() => setIsMilestonesManagerOpen(false)}
+        />
+      </PermissionGuard>
 
-      <TasksManager
-        projectId={project.id}
-        isOpen={isTasksManagerOpen}
-        onClose={() => setIsTasksManagerOpen(false)}
-      />
+      <PermissionGuard permission="projects.manage_tasks">
+        <TasksManager
+          projectId={project.id}
+          isOpen={isTasksManagerOpen}
+          onClose={() => setIsTasksManagerOpen(false)}
+        />
+      </PermissionGuard>
 
-      <TimeTracking
-        projectId={project.id}
-        isOpen={isTimeTrackingOpen}
-        onClose={() => setIsTimeTrackingOpen(false)}
-      />
+      <PermissionGuard permission="projects.track_time">
+        <TimeTracking
+          projectId={project.id}
+          isOpen={isTimeTrackingOpen}
+          onClose={() => setIsTimeTrackingOpen(false)}
+        />
+      </PermissionGuard>
 
-      <FileManager
-        projectId={project.id}
-        isOpen={isFileManagerOpen}
-        onClose={() => setIsFileManagerOpen(false)}
-      />
+      <PermissionGuard permission="projects.manage_files">
+        <FileManager
+          projectId={project.id}
+          isOpen={isFileManagerOpen}
+          onClose={() => setIsFileManagerOpen(false)}
+        />
+      </PermissionGuard>
 
-      <CommentsManager
-        projectId={project.id}
-        isOpen={isCommentsManagerOpen}
-        onClose={() => setIsCommentsManagerOpen(false)}
-      />
+      <PermissionGuard permission="projects.manage_comments">
+        <CommentsManager
+          projectId={project.id}
+          isOpen={isCommentsManagerOpen}
+          onClose={() => setIsCommentsManagerOpen(false)}
+        />
+      </PermissionGuard>
 
-      <ProjectAnalytics
-        projectId={project.id}
-        isOpen={isAnalyticsOpen}
-        onClose={() => setIsAnalyticsOpen(false)}
-      />
+      <PermissionGuard permission="projects.view_analytics">
+        <ProjectAnalytics
+          projectId={project.id}
+          isOpen={isAnalyticsOpen}
+          onClose={() => setIsAnalyticsOpen(false)}
+        />
+      </PermissionGuard>
     </div>
   );
 }

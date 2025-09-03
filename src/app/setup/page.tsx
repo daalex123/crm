@@ -22,7 +22,7 @@ export default function SetupPage() {
             2. Sign up or log in to your account
           </Paragraph>
           <Paragraph>
-            3. Click "New Project"
+            3. Click &quot;New Project&quot;
           </Paragraph>
           <Paragraph>
             4. Choose your organization and enter project details:
@@ -33,7 +33,7 @@ export default function SetupPage() {
             <li>Region: Choose the closest region to your users</li>
           </ul>
           <Paragraph>
-            5. Click "Create new project"
+            5. Click &quot;Create new project&quot;
           </Paragraph>
         </div>
       ),

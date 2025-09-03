@@ -25,13 +25,25 @@ export async function GET() {
     }
 
     // Fetch all users from the users table and their roles
-    let allUsers, userRoles, error;
+    let allUsers: any, userRoles: any, error: any;
     
     try {
       // Get all users from the users table
       const { data: usersData, error: usersError } = await supabase
         .from('users')
-        .select('*')
+        .select(`
+          *,
+          departments:user_departments!user_departments_user_id_fkey(
+            id,
+            role,
+            is_active,
+            department:departments!user_departments_department_id_fkey(
+              id,
+              name,
+              description
+            )
+          )
+        `)
         .eq('is_active', true)
         .order('created_at', { ascending: false });
       
@@ -100,7 +112,7 @@ export async function GET() {
       }
     });
 
-    // Combine all users with their roles
+    // Combine all users with their roles and departments
     const usersWithRoles = allUsers.map((user: any) => ({
       id: user.auth_user_id,
       email: user.email,
@@ -108,6 +120,7 @@ export async function GET() {
       created_at: user.created_at,
       last_sign_in_at: user.last_sign_in_at,
       roles: userRolesMap.get(user.auth_user_id) || [],
+      departments: user.departments?.filter((d: any) => d.is_active) || [],
       assigned_at: userRoles.find((ur: any) => ur.user_id === user.auth_user_id)?.assigned_at || null
     }));
 
