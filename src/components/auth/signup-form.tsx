@@ -62,108 +62,185 @@ export function SignupForm({ onSwitchToLogin }: SignupFormProps) {
   };
 
   return (
-    <Card style={{ width: 400, margin: '0 auto' }}>
-      <div style={{ textAlign: 'center', marginBottom: 24 }}>
-        <Title level={2} style={{ margin: 0 }}>Create Account</Title>
-        <Text type="secondary">Sign up for your CRM account</Text>
+    <div style={{ 
+      width: 400, 
+      margin: '0 auto',
+      position: 'relative'
+    }}>
+      {/* Avatar Icon */}
+      <div style={{
+        position: 'absolute',
+        top: '-30px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '60px',
+        height: '60px',
+        backgroundColor: '#1890ff',
+        borderRadius: '50%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1,
+        boxShadow: '0 4px 12px rgba(24, 144, 255, 0.3)'
+      }}>
+        <UserOutlined style={{ fontSize: '24px', color: 'white' }} />
       </div>
 
-      <Form
-        form={form}
-        name="signup"
-        onFinish={handleSubmit}
-        layout="vertical"
-        size="large"
-      >
-        <Form.Item
-          name="fullName"
-          rules={[
-            { required: true, message: 'Please enter your full name!' },
-            { min: 2, message: 'Full name must be at least 2 characters!' },
-            { max: 50, message: 'Full name must be less than 50 characters!' }
-          ]}
-        >
-          <Input
-            prefix={<UserOutlined />}
-            placeholder="Full name"
-            maxLength={50}
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="email"
-          rules={[
-            { required: true, message: 'Please enter your email!' },
-            { type: 'email', message: 'Please enter a valid email address!' },
-            { max: 100, message: 'Email must be less than 100 characters!' }
-          ]}
-        >
-          <Input
-            prefix={<MailOutlined />}
-            placeholder="Email address"
-            maxLength={100}
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="password"
-          rules={[
-            { required: true, message: 'Please enter your password!' },
-            { min: 8, message: 'Password must be at least 8 characters!' },
-            { max: 128, message: 'Password must be less than 128 characters!' },
-            {
-              pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-              message: 'Password must contain at least one uppercase letter, one lowercase letter, and one number!'
-            }
-          ]}
-        >
-          <Input.Password
-            prefix={<LockOutlined />}
-            placeholder="Password (min 8 chars, with uppercase, lowercase, and number)"
-            maxLength={128}
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="confirmPassword"
-          dependencies={['password']}
-          rules={[
-            { required: true, message: 'Please confirm your password!' },
-            ({ getFieldValue }) => ({
-              validator(_, value) {
-                if (!value || getFieldValue('password') === value) {
-                  return Promise.resolve();
-                }
-                return Promise.reject(new Error('Passwords do not match!'));
-              },
-            }),
-          ]}
-        >
-          <Input.Password
-            prefix={<LockOutlined />}
-            placeholder="Confirm password"
-            maxLength={128}
-          />
-        </Form.Item>
-
-        <Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            loading={loading}
-            block
-          >
+      {/* Signup Card */}
+      <Card style={{ 
+        width: '100%',
+        borderRadius: '12px',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+        border: 'none',
+        paddingTop: '40px'
+      }}>
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <Title level={3} style={{ margin: 0, color: '#1e293b', fontWeight: '600' }}>
             Create Account
-          </Button>
-        </Form.Item>
-      </Form>
+          </Title>
+          <Text type="secondary" style={{ fontSize: '14px', color: '#64748b' }}>
+            Sign up for your CRM account
+          </Text>
+        </div>
 
-      <Divider />
+        <Form
+          form={form}
+          name="signup"
+          onFinish={handleSubmit}
+          layout="vertical"
+          size="large"
+        >
+          <Form.Item
+            name="fullName"
+            rules={[
+              { required: true, message: 'Please enter your full name!' },
+              { min: 2, message: 'Full name must be at least 2 characters!' },
+              { max: 50, message: 'Full name must be less than 50 characters!' }
+            ]}
+          >
+            <Input
+              prefix={<UserOutlined style={{ color: '#1890ff' }} />}
+              placeholder="Full name"
+              maxLength={50}
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                fontSize: '16px'
+              }}
+            />
+          </Form.Item>
 
-      <div style={{ textAlign: 'center' }}>
-        <Text type="secondary">Already have an account? </Text>
-        <Link onClick={onSwitchToLogin}>Sign in</Link>
-      </div>
-    </Card>
+          <Form.Item
+            name="email"
+            rules={[
+              { required: true, message: 'Please enter your email!' },
+              { type: 'email', message: 'Please enter a valid email address!' },
+              { max: 100, message: 'Email must be less than 100 characters!' }
+            ]}
+          >
+            <Input
+              prefix={<MailOutlined style={{ color: '#1890ff' }} />}
+              placeholder="Email address"
+              maxLength={100}
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                fontSize: '16px'
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="password"
+            rules={[
+              { required: true, message: 'Please enter your password!' },
+              { min: 8, message: 'Password must be at least 8 characters!' },
+              { max: 128, message: 'Password must be less than 128 characters!' },
+              {
+                pattern: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
+                message: 'Password must contain at least one uppercase letter, one lowercase letter, and one number!'
+              }
+            ]}
+          >
+            <Input.Password
+              prefix={<LockOutlined style={{ color: '#1890ff' }} />}
+              placeholder="Password (min 8 chars, with uppercase, lowercase, and number)"
+              maxLength={128}
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                fontSize: '16px'
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="confirmPassword"
+            dependencies={['password']}
+            rules={[
+              { required: true, message: 'Please confirm your password!' },
+              ({ getFieldValue }) => ({
+                validator(_, value) {
+                  if (!value || getFieldValue('password') === value) {
+                    return Promise.resolve();
+                  }
+                  return Promise.reject(new Error('Passwords do not match!'));
+                },
+              }),
+            ]}
+          >
+            <Input.Password
+              prefix={<LockOutlined style={{ color: '#1890ff' }} />}
+              placeholder="Confirm password"
+              maxLength={128}
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                fontSize: '16px'
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item style={{ marginBottom: 24 }}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              block
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                backgroundColor: '#1890ff',
+                borderColor: '#1890ff',
+                fontSize: '16px',
+                fontWeight: '600',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px'
+              }}
+            >
+              Create Account
+            </Button>
+          </Form.Item>
+        </Form>
+
+        <Divider style={{ margin: '24px 0' }} />
+
+        <div style={{ textAlign: 'center' }}>
+          <Text type="secondary" style={{ fontSize: '14px', color: '#64748b' }}>
+            Already have an account?{' '}
+          </Text>
+          <Link 
+            onClick={onSwitchToLogin}
+            style={{ color: '#1890ff', fontSize: '14px', fontWeight: '500' }}
+          >
+            Sign in
+          </Link>
+        </div>
+      </Card>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space, Avatar } from 'antd';
+import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space, Avatar, Pagination } from 'antd';
 import { 
   UserOutlined, 
   TeamOutlined, 
@@ -11,6 +11,7 @@ import {
 import { Customer, Contact } from '@/types';
 import Link from 'next/link';
 import dayjs from 'dayjs';
+import { useState, useMemo } from 'react';
 
 const { Title, Text } = Typography;
 
@@ -25,6 +26,15 @@ export function CustomersContactsWidget({
   totalContacts,
   recentCustomers
 }: CustomersContactsWidgetProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
+  // Calculate paginated customers
+  const paginatedCustomers = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return recentCustomers.slice(startIndex, endIndex);
+  }, [recentCustomers, currentPage, pageSize]);
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'green';
@@ -97,7 +107,7 @@ export function CustomersContactsWidget({
         <Title level={5} style={{ color: '#1e293b', marginBottom: '16px' }}>Recent Customers</Title>
         <List
           size="small"
-          dataSource={recentCustomers}
+          dataSource={paginatedCustomers}
           renderItem={(customer) => (
             <List.Item
               style={{ 
@@ -122,8 +132,16 @@ export function CustomersContactsWidget({
                   />
                 }
                 title={
-                  <Space>
-                    <Text strong style={{ color: '#1e293b' }}>{customer.name}</Text>
+                  <Space wrap>
+                    <Text strong style={{ 
+                      color: '#1e293b',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '200px'
+                    }}>
+                      {customer.name}
+                    </Text>
                     <Tag color={getStatusColor(customer.status)}>
                       {getStatusText(customer.status)}
                     </Tag>
@@ -149,6 +167,24 @@ export function CustomersContactsWidget({
           )}
           locale={{ emptyText: 'No recent customers' }}
         />
+        
+        {/* Pagination */}
+        {recentCustomers.length > pageSize && (
+          <div style={{ textAlign: 'center', marginTop: 16 }}>
+            <Pagination
+              current={currentPage}
+              total={recentCustomers.length}
+              pageSize={pageSize}
+              onChange={setCurrentPage}
+              size="small"
+              showSizeChanger={false}
+              showQuickJumper={false}
+              showTotal={(total, range) => 
+                `${range[0]}-${range[1]} of ${total} customers`
+              }
+            />
+          </div>
+        )}
       </div>
     </div>
   );

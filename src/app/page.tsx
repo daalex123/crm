@@ -81,12 +81,28 @@ export default function Home() {
   return (
     <AuthGuard>
       <MainLayout>
-        <div style={{ padding: '24px', backgroundColor: '#f8fafc', minHeight: '100vh' }}>
+        <div style={{ 
+          padding: '24px', 
+          backgroundColor: '#f8fafc', 
+          minHeight: '100vh',
+          maxWidth: '1400px',
+          margin: '0 auto'
+        }}>
           <div style={{ marginBottom: 32 }}>
-            <Title level={1} style={{ margin: 0, fontSize: '32px', fontWeight: '700', color: '#1e293b' }}>
+            <Title level={1} style={{ 
+              margin: 0, 
+              fontSize: '32px', 
+              fontWeight: '700', 
+              color: '#1e293b',
+              marginBottom: '8px'
+            }}>
               Welcome Back, Darshana 👋
             </Title>
-            <Text style={{ fontSize: '16px', color: '#64748b', marginTop: '8px' }}>
+            <Text style={{ 
+              fontSize: '16px', 
+              color: '#64748b',
+              display: 'block'
+            }}>
               Here's what's happening with your CRM today
             </Text>
           </div>
@@ -216,17 +232,19 @@ export default function Home() {
           </Row>
 
           {/* Main Content Grid */}
-          <Row gutter={[24, 24]}>
+          <Row gutter={[24, 24]} style={{ alignItems: 'stretch' }}>
             {/* Left Column */}
             <Col xs={24} lg={16}>
-              <Row gutter={[24, 24]}>
+              <Row gutter={[24, 24]} style={{ height: '100%' }}>
                 {/* Projects Overview */}
                 <Col xs={24}>
                   <div style={{
                     backgroundColor: 'white',
+                    borderRadius: '12px',
                     padding: '24px',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid #e2e8f0'
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                    border: '1px solid #e2e8f0',
+                    height: '100%'
                   }}>
                     <div style={{ 
                       display: 'flex', 
@@ -235,7 +253,7 @@ export default function Home() {
                       marginBottom: '24px'
                     }}>
                       <Title level={3} style={{ margin: 0, color: '#1e293b' }}>Projects Overview</Title>
-                      <Button type="primary">
+                      <Button type="primary" size="small">
                         View All Projects
                       </Button>
                     </div>
@@ -254,11 +272,13 @@ export default function Home() {
                 <Col xs={24} lg={12}>
                   <div style={{
                     backgroundColor: 'white',
-                    borderRadius: '16px',
+                    borderRadius: '12px',
                     padding: '24px',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                     border: '1px solid #e2e8f0',
-                    height: '100%'
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column'
                   }}>
                     <div style={{ 
                       display: 'flex', 
@@ -267,13 +287,15 @@ export default function Home() {
                       marginBottom: '24px'
                     }}>
                       <Title level={4} style={{ margin: 0, color: '#1e293b' }}>Recent Tasks</Title>
-                      <Button type="link" style={{ padding: 0 }}>View All</Button>
+                      <Button type="link" size="small" style={{ padding: 0 }}>View All</Button>
                     </div>
-                    <TasksWidget
-                      totalTasks={stats.totalTasks || 0}
-                      activeTasks={stats.activeTasks || 0}
-                      recentTasks={stats.recentTasks || []}
-                    />
+                    <div style={{ flex: 1 }}>
+                      <TasksWidget
+                        totalTasks={stats.totalTasks || 0}
+                        activeTasks={stats.activeTasks || 0}
+                        recentTasks={stats.recentTasks || []}
+                      />
+                    </div>
                   </div>
                 </Col>
 
@@ -281,11 +303,13 @@ export default function Home() {
                 <Col xs={24} lg={12}>
                   <div style={{
                     backgroundColor: 'white',
-                    borderRadius: '16px',
+                    borderRadius: '12px',
                     padding: '24px',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
                     border: '1px solid #e2e8f0',
-                    height: '100%'
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column'
                   }}>
                     <div style={{ 
                       display: 'flex', 
@@ -294,13 +318,15 @@ export default function Home() {
                       marginBottom: '24px'
                     }}>
                       <Title level={4} style={{ margin: 0, color: '#1e293b' }}>Project Tasks</Title>
-                      <Button type="link" style={{ padding: 0 }}>View All</Button>
+                      <Button type="link" size="small" style={{ padding: 0 }}>View All</Button>
                     </div>
-                    <ProjectTasksWidget
-                      totalProjectTasks={stats.totalProjectTasks || 0}
-                      activeProjectTasks={stats.activeProjectTasks || 0}
-                      recentProjectTasks={stats.recentProjectTasks || []}
-                    />
+                    <div style={{ flex: 1 }}>
+                      <ProjectTasksWidget
+                        totalProjectTasks={stats.totalProjectTasks || 0}
+                        activeProjectTasks={stats.activeProjectTasks || 0}
+                        recentProjectTasks={stats.recentProjectTasks || []}
+                      />
+                    </div>
                   </div>
                 </Col>
               </Row>
@@ -308,14 +334,18 @@ export default function Home() {
 
             {/* Right Column */}
             <Col xs={24} lg={8}>
-              <Row gutter={[24, 24]}>
+              <Row gutter={[24, 24]} style={{ height: '100%' }}>
                 {/* Customers & Contacts */}
                 <Col xs={24}>
                   <div style={{
                     backgroundColor: 'white',
+                    borderRadius: '12px',
                     padding: '24px',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid #e2e8f0'
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                    border: '1px solid #e2e8f0',
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column'
                   }}>
                     <div style={{ 
                       display: 'flex', 
@@ -324,13 +354,15 @@ export default function Home() {
                       marginBottom: '24px'
                     }}>
                       <Title level={4} style={{ margin: 0, color: '#1e293b' }}>Customers & Contacts</Title>
-                      <Button type="link" style={{ padding: 0 }}>View All</Button>
+                      <Button type="link" size="small" style={{ padding: 0 }}>View All</Button>
                     </div>
-                    <CustomersContactsWidget
-                      totalCustomers={stats.totalCustomers || 0}
-                      totalContacts={stats.totalContacts || 0}
-                      recentCustomers={stats.recentCustomers || []}
-                    />
+                    <div style={{ flex: 1 }}>
+                      <CustomersContactsWidget
+                        totalCustomers={stats.totalCustomers || 0}
+                        totalContacts={stats.totalContacts || 0}
+                        recentCustomers={stats.recentCustomers || []}
+                      />
+                    </div>
                   </div>
                 </Col>
 
@@ -338,9 +370,13 @@ export default function Home() {
                 <Col xs={24}>
                   <div style={{
                     backgroundColor: 'white',
+                    borderRadius: '12px',
                     padding: '24px',
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid #e2e8f0'
+                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.06)',
+                    border: '1px solid #e2e8f0',
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column'
                   }}>
                     <div style={{ 
                       display: 'flex', 
@@ -349,9 +385,11 @@ export default function Home() {
                       marginBottom: '24px'
                     }}>
                       <Title level={4} style={{ margin: 0, color: '#1e293b' }}>Deals Pipeline</Title>
-                      <Button type="link" style={{ padding: 0 }}>View All</Button>
+                      <Button type="link" size="small" style={{ padding: 0 }}>View All</Button>
                     </div>
-                    <DealsPipeline dealsByStage={stats.dealsByStage || {}} />
+                    <div style={{ flex: 1 }}>
+                      <DealsPipeline dealsByStage={stats.dealsByStage || {}} />
+                    </div>
                   </div>
                 </Col>
               </Row>

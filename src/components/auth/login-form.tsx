@@ -105,11 +105,46 @@ export function LoginForm({ onSwitchToSignup, onResetAttempts }: LoginFormProps)
   };
 
   return (
-    <Card style={{ width: 400, margin: '0 auto' }}>
-      <div style={{ textAlign: 'center', marginBottom: 24 }}>
-        <Title level={2} style={{ margin: 0 }}>Welcome Back</Title>
-        <Text type="secondary">Sign in to your CRM account</Text>
+    <div style={{ 
+      width: 400, 
+      margin: '0 auto',
+      position: 'relative'
+    }}>
+      {/* Avatar Icon */}
+      <div style={{
+        position: 'absolute',
+        top: '-30px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '60px',
+        height: '60px',
+        backgroundColor: '#1890ff',
+        borderRadius: '50%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1,
+        boxShadow: '0 4px 12px rgba(24, 144, 255, 0.3)'
+      }}>
+        <UserOutlined style={{ fontSize: '24px', color: 'white' }} />
       </div>
+
+      {/* Login Card */}
+      <Card style={{ 
+        width: '100%',
+        borderRadius: '12px',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)',
+        border: 'none',
+        paddingTop: '40px'
+      }}>
+        <div style={{ textAlign: 'center', marginBottom: 32 }}>
+          <Title level={3} style={{ margin: 0, color: '#1e293b', fontWeight: '600' }}>
+            Welcome Back
+          </Title>
+          <Text type="secondary" style={{ fontSize: '14px', color: '#64748b' }}>
+            Sign in to your CRM account
+          </Text>
+        </div>
 
       {loginAttempts > 0 && (
         <Alert
@@ -122,84 +157,117 @@ export function LoginForm({ onSwitchToSignup, onResetAttempts }: LoginFormProps)
         />
       )}
 
-      <Form
-        form={form}
-        name="login"
-        onFinish={handleSubmit}
-        layout="vertical"
-        size="large"
-      >
-        <Form.Item
-          name="email"
-          rules={[
-            { required: true, message: 'Please enter your email address!' },
-            { type: 'email', message: 'Please enter a valid email address!' },
-            { max: 100, message: 'Email must be less than 100 characters!' },
-            { 
-              whitespace: true, 
-              message: 'Email cannot be just whitespace!' 
-            }
-          ]}
-          validateTrigger={['onBlur', 'onChange']}
+        <Form
+          form={form}
+          name="login"
+          onFinish={handleSubmit}
+          layout="vertical"
+          size="large"
         >
-          <Input
-            prefix={<MailOutlined />}
-            placeholder="Email address"
-            maxLength={100}
-            autoComplete="email"
-            onPressEnter={() => form.submit()}
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="password"
-          rules={[
-            { required: true, message: 'Please enter your password!' },
-            { min: 1, message: 'Password cannot be empty!' },
-            { 
-              whitespace: true, 
-              message: 'Password cannot be just whitespace!' 
-            }
-          ]}
-          validateTrigger={['onBlur', 'onChange']}
-        >
-          <Input.Password
-            prefix={<LockOutlined />}
-            placeholder="Password"
-            maxLength={128}
-            autoComplete="current-password"
-            onPressEnter={() => form.submit()}
-          />
-        </Form.Item>
-
-        <Form.Item>
-          <Button
-            type="primary"
-            htmlType="submit"
-            loading={loading}
-            disabled={loginAttempts >= 5}
-            block
+          <Form.Item
+            name="email"
+            rules={[
+              { required: true, message: 'Please enter your email address!' },
+              { type: 'email', message: 'Please enter a valid email address!' },
+              { max: 100, message: 'Email must be less than 100 characters!' },
+              { 
+                whitespace: true, 
+                message: 'Email cannot be just whitespace!' 
+              }
+            ]}
+            validateTrigger={['onBlur', 'onChange']}
           >
-            {loginAttempts >= 5 ? 'Too Many Failed Attempts' : 'Sign In'}
-          </Button>
-        </Form.Item>
+            <Input
+              prefix={<UserOutlined style={{ color: '#1890ff' }} />}
+              placeholder="Admin Name"
+              maxLength={100}
+              autoComplete="email"
+              onPressEnter={() => form.submit()}
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                fontSize: '16px'
+              }}
+            />
+          </Form.Item>
 
-        <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-          <Link onClick={() => message.info('Password reset functionality coming soon!')}>
-            Forgot password?
+          <Form.Item
+            name="password"
+            rules={[
+              { required: true, message: 'Please enter your password!' },
+              { min: 1, message: 'Password cannot be empty!' },
+              { 
+                whitespace: true, 
+                message: 'Password cannot be just whitespace!' 
+              }
+            ]}
+            validateTrigger={['onBlur', 'onChange']}
+          >
+            <Input.Password
+              prefix={<LockOutlined style={{ color: '#1890ff' }} />}
+              placeholder="Password"
+              maxLength={128}
+              autoComplete="current-password"
+              onPressEnter={() => form.submit()}
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                border: '1px solid #e2e8f0',
+                fontSize: '16px'
+              }}
+            />
+          </Form.Item>
+
+          <Form.Item style={{ marginBottom: 24 }}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              loading={loading}
+              disabled={loginAttempts >= 5}
+              block
+              style={{
+                height: '48px',
+                borderRadius: '8px',
+                backgroundColor: '#1890ff',
+                borderColor: '#1890ff',
+                fontSize: '16px',
+                fontWeight: '600',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px'
+              }}
+            >
+              {loginAttempts >= 5 ? 'Too Many Failed Attempts' : 'LOGIN'}
+            </Button>
+          </Form.Item>
+
+          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+            <Link 
+              onClick={() => message.info('Password reset functionality coming soon!')}
+              style={{ color: '#1890ff', fontSize: '14px' }}
+            >
+              Forgot password?
+            </Link>
+          </Form.Item>
+        </Form>
+
+        <Divider style={{ margin: '24px 0' }} />
+
+        <div style={{ textAlign: 'center' }}>
+          <Text type="secondary" style={{ fontSize: '14px', color: '#64748b' }}>
+            Don&apos;t have an account?{' '}
+          </Text>
+          <Link 
+            onClick={() => {
+              setLoginAttempts(0);
+              onSwitchToSignup();
+            }}
+            style={{ color: '#1890ff', fontSize: '14px', fontWeight: '500' }}
+          >
+            Sign up
           </Link>
-        </Form.Item>
-      </Form>
-
-      <Divider />
-
-      <div style={{ textAlign: 'center' }}>
-        <Text type="secondary">Don&apos;t have an account? </Text>
-        <Link onClick={() => {
-          setLoginAttempts(0);
-          onSwitchToSignup();
-        }}>Sign up</Link>
-      </div>
-    </Card>
+        </div>
+      </Card>
+    </div>
   );
 }

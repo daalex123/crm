@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space, Progress } from 'antd';
+import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space, Progress, Pagination } from 'antd';
 import { 
   CheckSquareOutlined, 
   ClockCircleOutlined, 
@@ -11,6 +11,7 @@ import {
 import { Task } from '@/types';
 import Link from 'next/link';
 import dayjs from 'dayjs';
+import { useState, useMemo } from 'react';
 
 const { Title, Text } = Typography;
 
@@ -25,6 +26,15 @@ export function TasksWidget({
   activeTasks,
   recentTasks
 }: TasksWidgetProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
+  // Calculate paginated tasks
+  const paginatedTasks = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return recentTasks.slice(startIndex, endIndex);
+  }, [recentTasks, currentPage, pageSize]);
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed': return 'green';
@@ -142,7 +152,7 @@ export function TasksWidget({
         <Title level={5}>Recent Tasks</Title>
         <List
           size="small"
-          dataSource={recentTasks}
+          dataSource={paginatedTasks}
           renderItem={(task) => (
             <List.Item
               actions={[
@@ -153,8 +163,10 @@ export function TasksWidget({
             >
               <List.Item.Meta
                 title={
-                  <Space>
-                    <Text strong>{task.title}</Text>
+                  <Space wrap>
+                    <Text strong style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' }}>
+                      {task.title}
+                    </Text>
                     <Tag color={getStatusColor(task.status)}>
                       {getStatusText(task.status)}
                     </Tag>
@@ -187,6 +199,24 @@ export function TasksWidget({
           )}
           locale={{ emptyText: 'No recent tasks' }}
         />
+        
+        {/* Pagination */}
+        {recentTasks.length > pageSize && (
+          <div style={{ textAlign: 'center', marginTop: 16 }}>
+            <Pagination
+              current={currentPage}
+              total={recentTasks.length}
+              pageSize={pageSize}
+              onChange={setCurrentPage}
+              size="small"
+              showSizeChanger={false}
+              showQuickJumper={false}
+              showTotal={(total, range) => 
+                `${range[0]}-${range[1]} of ${total} tasks`
+              }
+            />
+          </div>
+        )}
       </div>
     </Card>
   );

@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space } from 'antd';
+import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space, Pagination } from 'antd';
 import { 
   ProjectOutlined, 
   CheckCircleOutlined, 
@@ -11,6 +11,7 @@ import {
 import { Project } from '@/types';
 import Link from 'next/link';
 import dayjs from 'dayjs';
+import { useState, useMemo } from 'react';
 
 const { Title, Text } = Typography;
 
@@ -31,6 +32,15 @@ export function ProjectsWidget({
   projectsByStatus,
   recentProjects
 }: ProjectsWidgetProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
+  // Calculate paginated projects
+  const paginatedProjects = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return recentProjects.slice(startIndex, endIndex);
+  }, [recentProjects, currentPage, pageSize]);
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active': return 'green';
@@ -116,7 +126,7 @@ export function ProjectsWidget({
         <Title level={5} style={{ color: '#1e293b', marginBottom: '16px' }}>Recent Projects</Title>
         <List
           size="small"
-          dataSource={recentProjects}
+          dataSource={paginatedProjects}
           renderItem={(project) => (
             <List.Item
               style={{ 
@@ -131,8 +141,16 @@ export function ProjectsWidget({
             >
               <List.Item.Meta
                 title={
-                  <Space>
-                    <Text strong style={{ color: '#1e293b' }}>{project.name}</Text>
+                  <Space wrap>
+                    <Text strong style={{ 
+                      color: '#1e293b',
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '200px'
+                    }}>
+                      {project.name}
+                    </Text>
                     <Tag color={getStatusColor(project.status)}>
                       {getStatusText(project.status)}
                     </Tag>
@@ -155,6 +173,24 @@ export function ProjectsWidget({
           )}
           locale={{ emptyText: 'No recent projects' }}
         />
+        
+        {/* Pagination */}
+        {recentProjects.length > pageSize && (
+          <div style={{ textAlign: 'center', marginTop: 16 }}>
+            <Pagination
+              current={currentPage}
+              total={recentProjects.length}
+              pageSize={pageSize}
+              onChange={setCurrentPage}
+              size="small"
+              showSizeChanger={false}
+              showQuickJumper={false}
+              showTotal={(total, range) => 
+                `${range[0]}-${range[1]} of ${total} projects`
+              }
+            />
+          </div>
+        )}
       </div>
     </div>
   );

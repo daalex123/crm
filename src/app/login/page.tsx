@@ -14,7 +14,10 @@ export default function LoginPage() {
   const [showSuccessMessage, setShowSuccessMessage] = useState(false);
 
   return (
-    <Layout style={{ minHeight: '100vh', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' }}>
+    <Layout style={{ 
+      minHeight: '100vh', 
+      background: '#f8fafc'
+    }}>
       <Content style={{ 
         display: 'flex', 
         flexDirection: 'column',
@@ -22,18 +25,6 @@ export default function LoginPage() {
         alignItems: 'center',
         padding: '50px 20px'
       }}>
-        <div style={{ 
-          textAlign: 'center', 
-          marginBottom: 40,
-          color: 'white'
-        }}>
-          <Title level={1} style={{ color: 'white', marginBottom: 8 }}>
-            CRM System
-          </Title>
-          <p style={{ fontSize: 18, opacity: 0.9, margin: 0 }}>
-            Manage your customer relationships efficiently
-          </p>
-        </div>
         
         {showSuccessMessage ? (
           <div style={{ width: 400, margin: '0 auto' }}>
@@ -43,7 +34,12 @@ export default function LoginPage() {
               type="success"
               showIcon
               icon={<CheckCircleOutlined />}
-              style={{ marginBottom: 16 }}
+              style={{ 
+                marginBottom: 16,
+                borderRadius: '12px',
+                border: 'none',
+                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)'
+              }}
             />
             <LoginForm 
               onSwitchToSignup={() => {

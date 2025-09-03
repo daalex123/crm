@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space, Progress } from 'antd';
+import { Card, Statistic, Row, Col, List, Typography, Tag, Button, Space, Progress, Pagination } from 'antd';
 import { 
   ProjectOutlined, 
   CheckSquareOutlined, 
@@ -12,6 +12,7 @@ import {
 import { ProjectTask } from '@/types';
 import Link from 'next/link';
 import dayjs from 'dayjs';
+import { useState, useMemo } from 'react';
 
 const { Title, Text } = Typography;
 
@@ -26,6 +27,15 @@ export function ProjectTasksWidget({
   activeProjectTasks,
   recentProjectTasks
 }: ProjectTasksWidgetProps) {
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 5;
+
+  // Calculate paginated project tasks
+  const paginatedProjectTasks = useMemo(() => {
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
+    return recentProjectTasks.slice(startIndex, endIndex);
+  }, [recentProjectTasks, currentPage, pageSize]);
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'completed': return 'green';
@@ -145,7 +155,7 @@ export function ProjectTasksWidget({
         <Title level={5}>Recent Project Tasks</Title>
         <List
           size="small"
-          dataSource={recentProjectTasks}
+          dataSource={paginatedProjectTasks}
           renderItem={(task) => (
             <List.Item
               actions={[
@@ -156,8 +166,10 @@ export function ProjectTasksWidget({
             >
               <List.Item.Meta
                 title={
-                  <Space>
-                    <Text strong>{task.title}</Text>
+                  <Space wrap>
+                    <Text strong style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' }}>
+                      {task.title}
+                    </Text>
                     <Tag color={getStatusColor(task.status)}>
                       {getStatusText(task.status)}
                     </Tag>
@@ -193,6 +205,24 @@ export function ProjectTasksWidget({
           )}
           locale={{ emptyText: 'No recent project tasks' }}
         />
+        
+        {/* Pagination */}
+        {recentProjectTasks.length > pageSize && (
+          <div style={{ textAlign: 'center', marginTop: 16 }}>
+            <Pagination
+              current={currentPage}
+              total={recentProjectTasks.length}
+              pageSize={pageSize}
+              onChange={setCurrentPage}
+              size="small"
+              showSizeChanger={false}
+              showQuickJumper={false}
+              showTotal={(total, range) => 
+                `${range[0]}-${range[1]} of ${total} project tasks`
+              }
+            />
+          </div>
+        )}
       </div>
     </Card>
   );
